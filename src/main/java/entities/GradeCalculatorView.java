@@ -45,11 +45,27 @@ public class GradeCalculatorView extends JPanel implements TableModelListener{
             removeRow = new JButton("Delete Row");
             buttons.add(removeRow);
 
+            // add row to end of table when button is clicked
             addRow.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     DefaultTableModel model = (DefaultTableModel) gradeTable.getModel();
                     model.addRow(new Object[]{4123, "a"});
+                }
+            });
+
+            //remove all selected rows from table when button is clicked
+            removeRow.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    int[] rows = gradeTable.getSelectedRows();
+                    int firstRow = rows[0];
+                    // TODO: save deleted rows to allow undos?
+                    DefaultTableModel model = (DefaultTableModel) gradeTable.getModel();
+                    // delete all selected rows
+                    for (int row : rows) {
+                        model.removeRow(firstRow);
+                    }
                 }
             });
 

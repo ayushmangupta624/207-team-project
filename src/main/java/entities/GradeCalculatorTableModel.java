@@ -3,15 +3,15 @@ import javax.swing.*;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 
-public class GradeCalculatorTableModel extends AbstractTableModel {
+public class GradeCalculatorTableModel extends DefaultTableModel {
     private String[] columnNames;
     private Object[][] data;
 
     public GradeCalculatorTableModel(String[] columnNames, Object[][] data) {
-        this.columnNames = columnNames;
-        this.data = data;
+        super(data, columnNames);
     }
 
     /*
@@ -27,5 +27,5 @@ public class GradeCalculatorTableModel extends AbstractTableModel {
     public String getColumnName(int col) {return columnNames[col];}
     public Object getValueAt(int row, int col) {return data[row][col];}
     public Class<?> getColumnClass(int col) {return getValueAt(0, col).getClass();}
-    public boolean isCellEditable(int row, int col) {return true;}
+
 }

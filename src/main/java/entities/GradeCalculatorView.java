@@ -16,6 +16,8 @@ public class GradeCalculatorView extends JPanel implements TableModelListener{
     private JButton calculate;
     private JButton addRow;
     private JButton removeRow;
+    private GradeCalculatorViewModel gradeCalculatorViewModel;
+    private JComboBox<Course> courseDropdown;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -27,12 +29,13 @@ public class GradeCalculatorView extends JPanel implements TableModelListener{
             frame.pack();
             frame.setVisible(true);
         });
-
-
     }
 
     public GradeCalculatorView() {
         SwingUtilities.invokeLater(() -> {
+            courseDropdown = new JComboBox<Course>();
+
+
             String[] names = {"one", "two"};
             Object[][] data = {{123, "test"},{456, "blah"}};
             gradeTable = new JTable(new DefaultTableModel(data, names));
@@ -59,12 +62,13 @@ public class GradeCalculatorView extends JPanel implements TableModelListener{
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     int[] rows = gradeTable.getSelectedRows();
-                    int firstRow = rows[0];
+                    int count = 0;
                     // TODO: save deleted rows to allow undos?
                     DefaultTableModel model = (DefaultTableModel) gradeTable.getModel();
                     // delete all selected rows
                     for (int row : rows) {
-                        model.removeRow(firstRow);
+                        model.removeRow(row - count);
+                        count++;
                     }
                 }
             });
@@ -84,6 +88,9 @@ public class GradeCalculatorView extends JPanel implements TableModelListener{
             String columnName = model.getColumnName(column);
             Object data = model.getValueAt(row, column);
             System.out.println("change at row" + row);
+            System.out.println(data);
+        } else {
+            System.out.println("row added or deleted");
         }
 
 

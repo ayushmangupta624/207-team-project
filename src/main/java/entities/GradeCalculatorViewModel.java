@@ -1,4 +1,30 @@
 package entities;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class GradeCalculatorViewModel {
+    private final List<GradeCalculatorViewModelListener> listeners = new ArrayList<>();
+
+    public static final String VIEW_NAME = "log in";
+
+    private GradeCalculatorState state = new GradeCalculatorState();
+
+    public GradeCalculatorState getState() {
+        return this.state;
+    }
+
+    public void setState(GradeCalculatorState state) {
+        this.state = state;
+    }
+
+    public void addListener(GradeCalculatorViewModelListener listener) {
+        listeners.add(listener);
+    }
+
+    public void notifyStateChanged() {
+        for (GradeCalculatorViewModelListener listener : listeners) {
+            listener.stateChanged();
+        }
+    }
 }

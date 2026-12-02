@@ -6,7 +6,7 @@ import java.util.List;
 public class GradeCalculatorViewModel {
     private final List<GradeCalculatorViewModelListener> listeners = new ArrayList<>();
 
-    public static final String VIEW_NAME = "log in";
+    public static final String VIEW_NAME = "grade calculator";
 
     private GradeCalculatorState state = new GradeCalculatorState();
 

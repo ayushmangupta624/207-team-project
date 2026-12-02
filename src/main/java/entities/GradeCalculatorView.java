@@ -9,7 +9,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-public class GradeCalculatorView extends JPanel implements TableModelListener{
+public class GradeCalculatorView extends JPanel implements TableModelListener, GradeCalculatorViewModelListener{
     private int courseIDs;
     private JTable gradeTable;
     private JTable resultTable;
@@ -22,7 +22,13 @@ public class GradeCalculatorView extends JPanel implements TableModelListener{
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame();
-            GradeCalculatorView test = new GradeCalculatorView();
+            GradeCalculatorViewModel testView = new GradeCalculatorViewModel();
+            GradeCalculatorState testState = new GradeCalculatorState();
+            Course[] testCourses = new Course[]{new Course("1", "CSC207", "software design", "E7C582"),
+            new Course("2", "MAT235", "multivariable calculus", "E77577")};
+            testState.setCourses(testCourses);
+            testView.setState(testState);
+            GradeCalculatorView test = new GradeCalculatorView(testView);
             test.setOpaque(true);
             frame.setPreferredSize(new Dimension(600, 400));
             frame.setContentPane(test);
@@ -31,10 +37,21 @@ public class GradeCalculatorView extends JPanel implements TableModelListener{
         });
     }
 
-    public GradeCalculatorView() {
+    public GradeCalculatorView(GradeCalculatorViewModel gradeCalculatorViewModel) {
+        this.gradeCalculatorViewModel = gradeCalculatorViewModel;
+        this.gradeCalculatorViewModel.addListener(this);
+        Course[] courses = this.gradeCalculatorViewModel.getState().getCourses();
         SwingUtilities.invokeLater(() -> {
-            courseDropdown = new JComboBox<Course>();
-
+            JPanel coursesPanel = new JPanel();
+            courseDropdown = new JComboBox<>(courses);
+            courseDropdown.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    Course course = (Course) courseDropdown.getSelectedItem();
+                    System.out.println(course);
+                }
+            });
+            coursesPanel.add(courseDropdown);
 
             String[] names = {"one", "two"};
             Object[][] data = {{123, "test"},{456, "blah"}};
@@ -73,7 +90,18 @@ public class GradeCalculatorView extends JPanel implements TableModelListener{
                 }
             });
 
+            JPanel calculateButton = new JPanel();
+            calculate = new JButton("Calculate");
+            calculate.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    //TODO: implement this to do a use case to calculate the grades
+                }
+            });
+
+
             this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+            this.add(coursesPanel);
             this.add(tablePanel);
             this.add(buttons);
 
@@ -92,7 +120,10 @@ public class GradeCalculatorView extends JPanel implements TableModelListener{
         } else {
             System.out.println("row added or deleted");
         }
-
-
     };
+
+    @Override
+    public void stateChanged() {
+
+    }
 }

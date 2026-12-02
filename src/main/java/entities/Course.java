@@ -24,6 +24,7 @@ public class Course {
     public void setCode(String code) {this.code = code;}
     public void setName(String name) {this.name = name;}
     public void setColourHex(String colourHex) {this.colourHex = colourHex;}
+    public String toString() {return this.name;}
 
     public String getId() {
         return this.id;

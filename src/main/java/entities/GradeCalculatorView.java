@@ -47,6 +47,7 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
             courseDropdown.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
+                    //TODO: make this call an interactor to get course data from database
                     Course course = (Course) courseDropdown.getSelectedItem();
                     System.out.println(course);
                 }
@@ -90,20 +91,35 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
                 }
             });
 
+            resultTable = new JTable(new DefaultTableModel(new Object[][]{{0,0}},
+                    new String[]{"predicted", "average"}));
+            resultTable.getModel().addTableModelListener(this);
+            JScrollPane resultTablePanel = new JScrollPane(resultTable);
+
             JPanel calculateButton = new JPanel();
             calculate = new JButton("Calculate");
             calculate.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    //TODO: implement this to do a use case to calculate the grades
+                    Object[][] data = {{68, 60}};
+                    String[] names = {"predicted", "average"};
+                    DefaultTableModel model = (DefaultTableModel) resultTable.getModel();
+                    resultTable.setValueAt(data[0][0], 0, 0);
+                    resultTable.setValueAt(data[0][1], 0, 1);
                 }
             });
+            calculateButton.add(calculate);
+
+
+
 
 
             this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
             this.add(coursesPanel);
             this.add(tablePanel);
             this.add(buttons);
+            this.add(calculateButton);
+            this.add(resultTablePanel);
 
         });
     }

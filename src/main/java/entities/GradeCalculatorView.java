@@ -10,14 +10,16 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 public class GradeCalculatorView extends JPanel implements TableModelListener, GradeCalculatorViewModelListener{
-    private int courseIDs;
+
     private JTable gradeTable;
     private JTable resultTable;
     private JButton calculate;
     private JButton addRow;
     private JButton removeRow;
-    private GradeCalculatorViewModel gradeCalculatorViewModel;
     private JComboBox<Course> courseDropdown;
+
+    private GradeCalculatorViewModel gradeCalculatorViewModel;
+    private GradeCalculatorController gradeCalculatorController;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -109,10 +111,7 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
                 }
             });
             calculateButton.add(calculate);
-
-
-
-
+            
 
             this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
             this.add(coursesPanel);
@@ -140,6 +139,6 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
 
     @Override
     public void stateChanged() {
-
+        System.out.println("when does this get used again?");
     }
 }

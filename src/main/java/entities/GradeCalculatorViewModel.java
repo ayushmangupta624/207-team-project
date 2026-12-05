@@ -22,9 +22,15 @@ public class GradeCalculatorViewModel {
         listeners.add(listener);
     }
 
-    public void notifyStateChanged() {
+    public void notifyTableChanged() {
         for (GradeCalculatorViewModelListener listener : listeners) {
-            listener.stateChanged();
+            listener.tableChanged();
+        }
+    }
+
+    public void notifyGradesChanged() {
+        for (GradeCalculatorViewModelListener listener : listeners) {
+            listener.gradesChanged();
         }
     }
 }

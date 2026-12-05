@@ -17,9 +17,10 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
     private JButton addRow;
     private JButton removeRow;
     private JComboBox<Course> courseDropdown;
+    private final String[] gradeTableNames = new String[]{"name", "total points", "points earned", "weight"};
 
     private GradeCalculatorViewModel gradeCalculatorViewModel;
-    private GradeCalculatorController gradeCalculatorController;
+    private GradeCalculatorController gradeCalculatorController = null;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -51,14 +52,12 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
                 public void actionPerformed(ActionEvent e) {
                     //TODO: make this call an interactor to get course data from database
                     Course course = (Course) courseDropdown.getSelectedItem();
-                    System.out.println(course);
+                    gradeCalculatorController.display(course);
                 }
             });
             coursesPanel.add(courseDropdown);
 
-            String[] names = {"one", "two"};
-            Object[][] data = {{123, "test"},{456, "blah"}};
-            gradeTable = new JTable(new DefaultTableModel(data, names));
+            gradeTable = new JTable(new DefaultTableModel(this.gradeTableNames, 0));
             gradeTable.getModel().addTableModelListener(this);
             JScrollPane tablePanel = new JScrollPane(gradeTable);
 
@@ -104,14 +103,13 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     Object[][] data = {{68, 60}};
-                    String[] names = {"predicted", "average"};
                     DefaultTableModel model = (DefaultTableModel) resultTable.getModel();
                     resultTable.setValueAt(data[0][0], 0, 0);
                     resultTable.setValueAt(data[0][1], 0, 1);
                 }
             });
             calculateButton.add(calculate);
-            
+
 
             this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
             this.add(coursesPanel);
@@ -128,17 +126,27 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
         int column = e.getColumn();
         TableModel model = (TableModel)e.getSource();
         if (e.getType() == TableModelEvent.UPDATE) {
-            String columnName = model.getColumnName(column);
-            Object data = model.getValueAt(row, column);
-            System.out.println("change at row" + row);
-            System.out.println(data);
+            System.out.println("change at row" + row + ", column" + column);
         } else {
             System.out.println("row added or deleted");
         }
     };
 
     @Override
-    public void stateChanged() {
-        System.out.println("when does this get used again?");
+    public void tableChanged() {
+        DefaultTableModel model = (DefaultTableModel) this.gradeTable.getModel();
+        // Delete all current rows from the grade table
+        model.setRowCount(0);
+        model.setDataVector(gradeCalculatorViewModel.getState().getData(), gradeTableNames);
+    }
+
+
+    @Override
+    public void gradesChanged() {
+        System.out.println("calculated grades");
+    }
+
+    public void setGradeCalculatorController(GradeCalculatorController gradeCalculatorController) {
+        this.gradeCalculatorController = gradeCalculatorController;
     }
 }

@@ -9,6 +9,6 @@ public class GradeCalculatorController {
 
     public void display(Course course) {
         final GradeCalculatorInputData gradeCalculatorInputData = new GradeCalculatorInputData(course);
-        gradeCalculatorInputBoundary.calculate(gradeCalculatorInputData);
+        gradeCalculatorInputBoundary.execute(gradeCalculatorInputData);
     }
 }

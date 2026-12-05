@@ -4,8 +4,8 @@ package entities;
 public interface GradeCalculatorDataAccessInterface {
 
     // Returns whether a course exists in the database.
-    boolean courseExists(Course course);
+    boolean courseExists(String courseId);
 
     // Returns an array of the assessments for a given course
-    Assessment[] get(Course course);
+    Assessment[] get(String courseId);
 }

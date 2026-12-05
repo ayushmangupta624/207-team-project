@@ -2,7 +2,12 @@ package entities;
 
 public interface GradeCalculatorViewModelListener {
     /*
-    * Grade calculator state was changed
-    */
-    void stateChanged();
+     * Grade calculator state was changed.
+     */
+    void tableChanged();
+
+    /*
+     * Calculated grades changed or threw an error.
+     */
+    void gradesChanged();
 }

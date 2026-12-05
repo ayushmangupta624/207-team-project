@@ -1,0 +1,29 @@
+package entities;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+
+public class GradeTableDAOTest implements GradeCalculatorDataAccessInterface {
+    private Course[] courses;
+    private HashMap<String, Assessment[]> data = new HashMap<String, Assessment[]>();
+
+    public GradeTableDAOTest() {
+        this.courses = new Course[]{new Course("1", "CSC207", "software design", "E7C582"),
+                new Course("2", "MAT235", "multivariable calculus", "E77577")};
+        Assessment a = new Assessment("tt1", 10.0, 4.0, 0.4);
+        Assessment b = new Assessment("rah", 100.0, 50.0, 0.3);
+        Assessment c = new Assessment("ba", 100.0, 70.0, 0.3);
+        data.put(courses[0].getId(), new Assessment[]{a, b});
+        data.put(courses[1].getId(), new Assessment[]{c});
+    }
+
+    @Override
+    public boolean courseExists(String course) {
+        return data.containsKey(course);
+    }
+
+    @Override
+    public Assessment[] get(String course) {
+        return data.get(course);
+    }
+}

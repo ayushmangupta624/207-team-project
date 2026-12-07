@@ -7,7 +7,7 @@ public class Course {
     private String colourHex;  // Colour to appear in calendar
 
     public Course(String id, String code, String name, String colourHex) {
-        if (colourHex == null || colourHex.matches("^#[0-9A-Fa-f]{6}$")) {
+        if (colourHex == null || !colourHex.matches("^#[0-9A-Fa-f]{6}$")) {
             throw new IllegalArgumentException("Colour should be in Hexcode (#RRGGBB)");
         }
 

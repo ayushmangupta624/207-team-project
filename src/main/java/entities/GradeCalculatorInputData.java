@@ -1,11 +1,13 @@
 package entities;
 
 public class GradeCalculatorInputData {
-    private final Course course;
+    private final Object[][] data;
 
-    public GradeCalculatorInputData(Course course) {
-        this.course = course;
+    public GradeCalculatorInputData(Object[][] data) {
+        this.data = data;
     }
 
-    public Course getCourse() {return this.course;}
+    public Object[][] getData() {
+        return data;
+    }
 }

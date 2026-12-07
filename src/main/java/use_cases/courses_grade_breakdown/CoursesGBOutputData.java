@@ -1,6 +1,5 @@
 package use_cases.courses_grade_breakdown;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 
 public class CoursesGBOutputData {
@@ -18,12 +17,15 @@ public class CoursesGBOutputData {
         private final String code;
         private final String name;
         private final Double currentGrade;  // null means nothing marked yet
+        private final boolean expanded;
 
-        public CourseSummary(String courseID, String code, String name, Double currentGrade) {
+        public CourseSummary(String courseID, String code, String name,
+                             Double currentGrade, boolean expanded) {
             this.courseID = courseID;
             this.code = code;
             this.name = name;
             this.currentGrade = currentGrade;
+            this.expanded = expanded;
         }
 
         // Getters
@@ -31,6 +33,7 @@ public class CoursesGBOutputData {
         public String getCode() { return this.code; }
         public String getName() { return this.name; }
         public Double getCurrentGrade() { return this.currentGrade; }
+        public boolean isExpanded() { return expanded; }
 
     }
 

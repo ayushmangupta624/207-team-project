@@ -1,15 +1,19 @@
-package entities;
+package frameworks_and_drivers.data_access;
 
-import java.util.ArrayList;
+import entities.Assessment;
+import entities.Course;
+import use_cases.grade_calc.GradeCalculatorDataAccessInterface;
+
 import java.util.HashMap;
 
+// Fake data acccess object for testing grade calculator
 public class GradeTableDAOTest implements GradeCalculatorDataAccessInterface {
     private Course[] courses;
     private HashMap<String, Assessment[]> data = new HashMap<String, Assessment[]>();
 
     public GradeTableDAOTest() {
-        this.courses = new Course[]{new Course("1", "CSC207", "software design", "E7C582"),
-                new Course("2", "MAT235", "multivariable calculus", "E77577")};
+        this.courses = new Course[]{new Course("1", "CSC207", "software design", "#FFFFFF"),
+                new Course("2", "MAT235", "multivariable calculus", "#FFFFFF")};
         Assessment a = new Assessment("tt1", 10.0, 4.0, 0.4);
         Assessment b = new Assessment("rah", 100.0, 50.0, 0.3);
         Assessment c = new Assessment("ba", 100.0, 70.0, 0.3);

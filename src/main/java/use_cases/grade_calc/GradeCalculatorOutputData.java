@@ -1,4 +1,4 @@
-package entities;
+package use_cases.grade_calc;
 
 public class GradeCalculatorOutputData {
     private double predicted;

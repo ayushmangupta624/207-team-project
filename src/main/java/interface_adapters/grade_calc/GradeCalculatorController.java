@@ -1,4 +1,7 @@
-package entities;
+package interface_adapters.grade_calc;
+
+import use_cases.grade_calc.GradeCalculatorInputBoundary;
+import use_cases.grade_calc.GradeCalculatorInputData;
 
 public class GradeCalculatorController {
     private final GradeCalculatorInputBoundary gradeCalculatorInputBoundary;

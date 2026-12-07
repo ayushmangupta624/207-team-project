@@ -1,4 +1,6 @@
-package entities;
+package use_cases.grade_calc;
+
+import entities.Assessment;
 
 // Data access interface for the grade calculator use case
 public interface GradeCalculatorDataAccessInterface {

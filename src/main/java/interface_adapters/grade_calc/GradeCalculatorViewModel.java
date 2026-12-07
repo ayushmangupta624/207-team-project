@@ -1,4 +1,6 @@
-package entities;
+package interface_adapters.grade_calc;
+
+import use_cases.grade_calc.GradeCalculatorOutputData;
 
 import java.util.ArrayList;
 import java.util.List;

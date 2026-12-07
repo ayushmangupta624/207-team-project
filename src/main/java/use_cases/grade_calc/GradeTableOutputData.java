@@ -1,6 +1,6 @@
-package entities;
+package use_cases.grade_calc;
 
-import java.util.ArrayList;
+import entities.Assessment;
 
 public class GradeTableOutputData {
     Assessment[] assessments;

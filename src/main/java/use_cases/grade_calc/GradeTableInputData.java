@@ -1,4 +1,6 @@
-package entities;
+package use_cases.grade_calc;
+
+import entities.Course;
 
 public class GradeTableInputData {
     private final Course course;

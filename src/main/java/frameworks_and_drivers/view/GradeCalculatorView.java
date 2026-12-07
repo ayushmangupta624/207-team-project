@@ -1,16 +1,22 @@
-package entities;
+package frameworks_and_drivers.view;
+
+import entities.*;
+import interface_adapters.grade_calc.GradeCalculatorController;
+import interface_adapters.grade_calc.GradeCalculatorViewModel;
+import interface_adapters.grade_calc.GradeCalculatorViewModelListener;
+import interface_adapters.grade_calc.GradeTableController;
+import use_cases.grade_calc.GradeCalculatorInputData;
 
 import javax.swing.*;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
-import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.Vector;
 
-public class GradeCalculatorView extends JPanel implements TableModelListener, GradeCalculatorViewModelListener{
+public class GradeCalculatorView extends JPanel implements TableModelListener, GradeCalculatorViewModelListener {
 
     private JTable gradeTable;
     private JTable resultTable;
@@ -23,24 +29,6 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
     private GradeCalculatorViewModel gradeCalculatorViewModel;
     private GradeTableController gradeTableController = null;
     private GradeCalculatorController gradeCalculatorController = null;
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame();
-            GradeCalculatorViewModel testView = new GradeCalculatorViewModel();
-            GradeCalculatorState testState = new GradeCalculatorState();
-            Course[] testCourses = new Course[]{new Course("1", "CSC207", "software design", "E7C582"),
-            new Course("2", "MAT235", "multivariable calculus", "E77577")};
-            testState.setCourses(testCourses);
-            testView.setState(testState);
-            GradeCalculatorView test = new GradeCalculatorView(testView);
-            test.setOpaque(true);
-            frame.setPreferredSize(new Dimension(600, 400));
-            frame.setContentPane(test);
-            frame.pack();
-            frame.setVisible(true);
-        });
-    }
 
     public GradeCalculatorView(GradeCalculatorViewModel gradeCalculatorViewModel) {
         this.gradeCalculatorViewModel = gradeCalculatorViewModel;
@@ -107,7 +95,6 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
                 Object[][] data = new Object[dataVector.size()][4];
                 for (int row = 0; row < dataVector.size(); row++) {
                     data[row] = dataVector.get(row).toArray();
-                    System.out.println(dataVector.get(row).toString());
                 }
                 GradeCalculatorInputData inputData = new GradeCalculatorInputData(data);
                 gradeCalculatorController.execute(inputData);
@@ -126,14 +113,6 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
     }
 
     public void tableChanged(TableModelEvent e) {
-        int row = e.getFirstRow();
-        int column = e.getColumn();
-        TableModel model = (TableModel)e.getSource();
-        if (e.getType() == TableModelEvent.UPDATE) {
-            System.out.println("change at row" + row + ", column" + column);
-        } else {
-            System.out.println("row added or deleted");
-        }
     };
 
     @Override
@@ -147,7 +126,6 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
 
     @Override
     public void gradesChanged(double predicted, double average) {
-        System.out.println("calculated grades");
         DefaultTableModel model = (DefaultTableModel) resultTable.getModel();
         model.setValueAt(String.format("%.02f", predicted), 0, 0);
         model.setValueAt(String.format("%.02f", average), 0, 1);

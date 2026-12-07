@@ -1,4 +1,6 @@
-package entities;
+package interface_adapters.grade_calc;
+
+import entities.Course;
 
 import java.util.ArrayList;
 

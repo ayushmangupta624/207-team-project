@@ -1,5 +1,9 @@
-package entities;
-
+import entities.Course;
+import frameworks_and_drivers.data_access.GradeTableDAOTest;
+import frameworks_and_drivers.view.GradeCalculatorView;
+import interface_adapters.grade_calc.*;
+import use_cases.grade_calc.GradeCalculatorInteractor;
+import use_cases.grade_calc.GradeTableInteractor;
 
 import javax.swing.*;
 import java.awt.*;
@@ -11,8 +15,8 @@ public class GradeCalculatorInteractorTest {
             JFrame frame = new JFrame();
             GradeCalculatorViewModel testView = new GradeCalculatorViewModel();
             GradeCalculatorState testState = new GradeCalculatorState();
-            Course[] testCourses = new Course[]{new Course("1", "CSC207", "software design", "E7C582"),
-                    new Course("2", "MAT235", "multivariable calculus", "E77577")};
+            Course[] testCourses = new Course[]{new Course("1", "CSC207", "software design", "#FFFFFF"),
+                    new Course("2", "MAT235", "multivariable calculus", "#FFFFFF")};
             testState.setCourses(testCourses);
             testView.setState(testState);
             GradeTablePresenter presenter = new GradeTablePresenter(testView);

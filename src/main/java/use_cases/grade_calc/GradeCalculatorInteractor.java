@@ -1,4 +1,6 @@
-package entities;
+package use_cases.grade_calc;
+
+import entities.Assessment;
 
 public class GradeCalculatorInteractor implements GradeCalculatorInputBoundary {
     private final GradeCalculatorOutputBoundary gradeCalculatorOutputBoundary;
@@ -56,14 +58,10 @@ public class GradeCalculatorInteractor implements GradeCalculatorInputBoundary {
             if (assessment.getTotal() > 0 && assessment.getEarned() >= 0) {
                 totalPercent += assessment.getEarned() / assessment.getTotal();
                 totalWeight += assessment.getWeight();
-                System.out.println(totalWeight);
             }
         }
-        System.out.println(totalWeight);
-        System.out.println(totalPercent);
         if (assessments.length > 0) {
             average = totalPercent / assessments.length;
-            System.out.println(average);
             return calculateAverage(assessments) * totalWeight + (1 - totalWeight) * average;
         } else {
             return 0;
@@ -81,7 +79,6 @@ public class GradeCalculatorInteractor implements GradeCalculatorInputBoundary {
             }
         }
         if (totalWeight > 0) {
-            System.out.println(totalEarned / totalWeight);
             return totalEarned / totalWeight;
         } else {
             return 0;

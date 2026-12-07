@@ -1,6 +1,9 @@
-package entities;
+package interface_adapters.grade_calc;
 
-public class GradeTablePresenter implements GradeTableOutputBoundary{
+import use_cases.grade_calc.GradeTableOutputBoundary;
+import use_cases.grade_calc.GradeTableOutputData;
+
+public class GradeTablePresenter implements GradeTableOutputBoundary {
 
     private final GradeCalculatorViewModel gradeCalculatorViewModel;
 

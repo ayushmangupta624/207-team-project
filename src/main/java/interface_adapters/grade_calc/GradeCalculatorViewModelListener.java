@@ -1,4 +1,4 @@
-package entities;
+package interface_adapters.grade_calc;
 
 public interface GradeCalculatorViewModelListener {
     /*

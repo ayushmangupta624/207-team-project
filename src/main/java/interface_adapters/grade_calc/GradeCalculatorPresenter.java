@@ -1,4 +1,7 @@
-package entities;
+package interface_adapters.grade_calc;
+
+import use_cases.grade_calc.GradeCalculatorOutputBoundary;
+import use_cases.grade_calc.GradeCalculatorOutputData;
 
 public class GradeCalculatorPresenter implements GradeCalculatorOutputBoundary {
 

@@ -1,4 +1,6 @@
-package entities;
+package use_cases.grade_calc;
+
+import entities.*;
 
 // Use case interactor to retrieve and display assessments for a given course
 public class GradeTableInteractor implements GradeTableInputBoundary {

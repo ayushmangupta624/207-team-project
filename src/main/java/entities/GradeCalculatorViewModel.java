@@ -28,9 +28,9 @@ public class GradeCalculatorViewModel {
         }
     }
 
-    public void notifyGradesChanged() {
+    public void notifyGradesChanged(GradeCalculatorOutputData response) {
         for (GradeCalculatorViewModelListener listener : listeners) {
-            listener.gradesChanged();
+            listener.gradesChanged(response.getPredicted(), response.getAverage());
         }
     }
 }

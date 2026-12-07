@@ -16,11 +16,15 @@ public class GradeCalculatorInteractorTest {
             testState.setCourses(testCourses);
             testView.setState(testState);
             GradeTablePresenter presenter = new GradeTablePresenter(testView);
+            GradeCalculatorPresenter calculatorPresenter = new GradeCalculatorPresenter(testView);
             GradeTableDAOTest dataAccess = new GradeTableDAOTest();
-            GradeCalculatorTableInteractor tableInteractor = new GradeCalculatorTableInteractor(presenter, dataAccess);
-            GradeCalculatorController controller = new GradeCalculatorController(tableInteractor);
+            GradeTableInteractor tableInteractor = new GradeTableInteractor(presenter, dataAccess);
+            GradeCalculatorInteractor calculatorInteractor = new GradeCalculatorInteractor(calculatorPresenter);
+            GradeCalculatorController calculatorController = new GradeCalculatorController(calculatorInteractor);
+            GradeTableController controller = new GradeTableController(tableInteractor);
             GradeCalculatorView test = new GradeCalculatorView(testView);
-            test.setGradeCalculatorController(controller);
+            test.setGradeTableController(controller);
+            test.setGradeCalculatorController(calculatorController);
             test.setOpaque(true);
             frame.setPreferredSize(new Dimension(600, 400));
             frame.setContentPane(test);

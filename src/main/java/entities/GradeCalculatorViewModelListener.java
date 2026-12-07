@@ -9,5 +9,5 @@ public interface GradeCalculatorViewModelListener {
     /*
      * Calculated grades changed or threw an error.
      */
-    void gradesChanged();
+    void gradesChanged(double predicted, double average);
 }

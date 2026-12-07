@@ -7,8 +7,7 @@ public class GradeCalculatorController {
         this.gradeCalculatorInputBoundary = gradeCalculatorUseCaseInteractor;
     }
 
-    public void display(Course course) {
-        final GradeCalculatorInputData gradeCalculatorInputData = new GradeCalculatorInputData(course);
-        gradeCalculatorInputBoundary.execute(gradeCalculatorInputData);
+    public void execute(GradeCalculatorInputData data) {
+        this.gradeCalculatorInputBoundary.calculate(data);
     }
 }

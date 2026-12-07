@@ -7,25 +7,18 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 
 public class GradeCalculatorTableModel extends DefaultTableModel {
-    private String[] columnNames;
-    private Object[][] data;
-
-    public GradeCalculatorTableModel(String[] columnNames, Object[][] data) {
+    public GradeCalculatorTableModel(Object[][] data, String[] columnNames) {
         super(data, columnNames);
     }
+    public GradeCalculatorTableModel(Object[] columnNames, int rowCount) {super(columnNames, rowCount);}
 
-    /*
-    * Takes a course ID and uses the data access interface to get assessment data (name, weight, grade)
-    * to store as a data vector
-    */
-    public GradeCalculatorTableModel(int courseID) {
-
+    @Override
+    public Class<?> getColumnClass(int columnIndex) {
+        if (columnIndex == 1 || columnIndex == 2 || columnIndex == 3) {
+            return Double.class;
+        } else if (columnIndex == 0) {
+            return String.class;
+        }
+        return super.getColumnClass(columnIndex);
     }
-
-    public int getColumnCount() {return columnNames.length;}
-    public int getRowCount() {return data.length;}
-    public String getColumnName(int col) {return columnNames[col];}
-    public Object getValueAt(int row, int col) {return data[row][col];}
-    public Class<?> getColumnClass(int col) {return getValueAt(0, col).getClass();}
-
 }

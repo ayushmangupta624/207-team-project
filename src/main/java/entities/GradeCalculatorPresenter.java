@@ -10,9 +10,7 @@ public class GradeCalculatorPresenter implements GradeCalculatorOutputBoundary {
 
     @Override
     public void prepareSuccessView(GradeCalculatorOutputData response) {
-        GradeCalculatorState state = gradeCalculatorViewModel.getState();
-
-        gradeCalculatorViewModel.notifyGradesChanged();
+        gradeCalculatorViewModel.notifyGradesChanged(response);
     }
 
     @Override

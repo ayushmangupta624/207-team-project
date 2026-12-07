@@ -46,86 +46,83 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
         this.gradeCalculatorViewModel = gradeCalculatorViewModel;
         this.gradeCalculatorViewModel.addListener(this);
         Course[] courses = this.gradeCalculatorViewModel.getState().getCourses();
-        SwingUtilities.invokeLater(() -> {
-            JPanel coursesPanel = new JPanel();
-            courseDropdown = new JComboBox<>(courses);
-            courseDropdown.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    //TODO: make this call an interactor to get course data from database
-                    Course course = (Course) courseDropdown.getSelectedItem();
-                    gradeTableController.display(course);
-                }
-            });
-            coursesPanel.add(courseDropdown);
 
-            gradeTable = new JTable(new GradeCalculatorTableModel(this.gradeTableNames, 0));
-            gradeTable.getModel().addTableModelListener(this);
-            JScrollPane tablePanel = new JScrollPane(gradeTable);
-
-            JPanel buttons = new JPanel();
-            addRow = new JButton("Add Row");
-            buttons.add(addRow);
-            removeRow = new JButton("Delete Row");
-            buttons.add(removeRow);
-
-            // add row to end of table when button is clicked
-            addRow.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    DefaultTableModel model = (DefaultTableModel) gradeTable.getModel();
-                    model.addRow(new Object[]{});
-                }
-            });
-
-            //remove all selected rows from table when button is clicked
-            removeRow.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    int[] rows = gradeTable.getSelectedRows();
-                    int count = 0;
-                    // TODO: save deleted rows to allow undos?
-                    DefaultTableModel model = (DefaultTableModel) gradeTable.getModel();
-                    // delete all selected rows
-                    for (int row : rows) {
-                        model.removeRow(row - count);
-                        count++;
-                    }
-                }
-            });
-
-            resultTable = new JTable(new DefaultTableModel(new Object[][]{{0,0}},
-                    new String[]{"predicted", "average"}));
-            resultTable.getModel().addTableModelListener(this);
-            JScrollPane resultTablePanel = new JScrollPane(resultTable);
-
-            JPanel calculateButton = new JPanel();
-            calculate = new JButton("Calculate");
-            calculate.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    DefaultTableModel model = (DefaultTableModel) gradeTable.getModel();
-                    Vector<Vector> dataVector = model.getDataVector();
-                    Object[][] data = new Object[dataVector.size()][4];
-                    for (int row = 0; row < dataVector.size(); row++) {
-                        data[row] = dataVector.get(row).toArray();
-                        System.out.println(dataVector.get(row).toString());
-                    }
-                    GradeCalculatorInputData inputData = new GradeCalculatorInputData(data);
-                    gradeCalculatorController.execute(inputData);
-                }
-            });
-            calculateButton.add(calculate);
-
-
-            this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-            this.add(coursesPanel);
-            this.add(tablePanel);
-            this.add(buttons);
-            this.add(calculateButton);
-            this.add(resultTablePanel);
-
+        JPanel coursesPanel = new JPanel();
+        courseDropdown = new JComboBox<>(courses);
+        courseDropdown.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                Course course = (Course) courseDropdown.getSelectedItem();
+                gradeTableController.display(course);
+            }
         });
+        coursesPanel.add(courseDropdown);
+
+        gradeTable = new JTable(new GradeCalculatorTableModel(this.gradeTableNames, 0));
+        gradeTable.getModel().addTableModelListener(this);
+        JScrollPane tablePanel = new JScrollPane(gradeTable);
+
+        JPanel buttons = new JPanel();
+        addRow = new JButton("Add Row");
+        buttons.add(addRow);
+        removeRow = new JButton("Delete Row");
+        buttons.add(removeRow);
+
+        // add row to end of table when button is clicked
+        addRow.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                DefaultTableModel model = (DefaultTableModel) gradeTable.getModel();
+                model.addRow(new Object[]{});
+            }
+        });
+
+        //remove all selected rows from table when button is clicked
+        removeRow.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int[] rows = gradeTable.getSelectedRows();
+                int count = 0;
+                DefaultTableModel model = (DefaultTableModel) gradeTable.getModel();
+                // delete all selected rows
+                for (int row : rows) {
+                    model.removeRow(row - count);
+                    count++;
+                }
+            }
+        });
+
+        resultTable = new JTable(new DefaultTableModel(new Object[][]{{0,0}},
+                new String[]{"predicted", "average"}));
+        resultTable.getModel().addTableModelListener(this);
+        JScrollPane resultTablePanel = new JScrollPane(resultTable);
+
+        JPanel calculateButton = new JPanel();
+        calculate = new JButton("Calculate");
+        calculate.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                DefaultTableModel model = (DefaultTableModel) gradeTable.getModel();
+                Vector<Vector> dataVector = model.getDataVector();
+                Object[][] data = new Object[dataVector.size()][4];
+                for (int row = 0; row < dataVector.size(); row++) {
+                    data[row] = dataVector.get(row).toArray();
+                    System.out.println(dataVector.get(row).toString());
+                }
+                GradeCalculatorInputData inputData = new GradeCalculatorInputData(data);
+                gradeCalculatorController.execute(inputData);
+            }
+        });
+        calculateButton.add(calculate);
+
+
+        this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        this.add(coursesPanel);
+        this.add(tablePanel);
+        this.add(buttons);
+        this.add(calculateButton);
+        this.add(resultTablePanel);
+
     }
 
     public void tableChanged(TableModelEvent e) {

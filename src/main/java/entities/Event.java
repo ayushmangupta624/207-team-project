@@ -1,16 +1,17 @@
 package entities;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 public class Event {
-    private String id;
-    private String name;
-    private String date;  // TODO: Figure out date format
+    private final String id;
+    private final String name;
+    private final LocalDate date;
     private boolean completed;
-    private String courseID;  // null = personal
-    private GradeInfo grade;  // null = not graded
+    private final String courseID;  // null = personal
+    private final GradeInfo grade;  // null = no grade associated
 
-    public Event(String id, String name, String date, boolean completed,
+    public Event(String id, String name, LocalDate date, boolean completed,
                  String courseID, GradeInfo grade) {
         // Personal events can't be graded
         if (courseID == null && grade != null) {
@@ -28,7 +29,7 @@ public class Event {
     // Getters
     public String getId() { return this.id; }
     public String getName() { return this.name; }
-    public String getDate() { return this.date; }
+    public LocalDate getDate() { return this.date; }
     public boolean isCompleted() { return this.completed; }
     // Personal is a "Course" ?
     public String getCourseID() {
@@ -37,9 +38,11 @@ public class Event {
         }
         return this.courseID;
     }
+    // Graded means it has a weight in a course
     public boolean isGraded() { return this.grade != null; }
-    // In progress graded event
-    public boolean isIPRGraded() { return (isGraded() && !isCompleted()); }
+    // Checks if it's an event with a grade that has been completed by user,
+    //      but earned mark has not yet been received
+    public boolean isPendingMark() { return (isGraded() && isCompleted() && !grade.isMarked()); }
     // Returns Optional.grade if it's not null, if null then it's Optional.empty
     public Optional<GradeInfo> getGrade() { return Optional.ofNullable(grade); }
 
@@ -56,9 +59,10 @@ public class Event {
 
 
     // Methods
-    /*
-    Toggle completion of this Event object.
-    TODO: Decide if event with mark can be "uncompleted"
+    /**
+     * Control completion of this Event object, true = Completed
+     * Marked events cannot be uncompleted
+     * @param done boolean if Event object is completed
      */
     public void markCompleted(boolean done) {
         if (grade != null && grade.isMarked()) {

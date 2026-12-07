@@ -33,4 +33,10 @@ public class GradeCalculatorViewModel {
             listener.gradesChanged(response.getPredicted(), response.getAverage());
         }
     }
+
+    public void notifyError(String error) {
+        for (GradeCalculatorViewModelListener listener : listeners) {
+            listener.errorRisen(error);
+        }
+    }
 }

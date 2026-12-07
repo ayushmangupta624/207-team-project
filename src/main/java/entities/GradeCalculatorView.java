@@ -156,6 +156,11 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
         model.setValueAt(String.format("%.02f", average), 0, 1);
     }
 
+    @Override
+    public void errorRisen(String error) {
+        JOptionPane.showMessageDialog(null, error);
+    }
+
     public void setGradeTableController(GradeTableController gradeTableController) {
         this.gradeTableController = gradeTableController;
     }

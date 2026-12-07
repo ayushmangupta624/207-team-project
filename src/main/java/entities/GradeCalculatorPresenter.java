@@ -15,6 +15,6 @@ public class GradeCalculatorPresenter implements GradeCalculatorOutputBoundary {
 
     @Override
     public void prepareFailView(String error) {
-
+        gradeCalculatorViewModel.notifyError(error);
     }
 }

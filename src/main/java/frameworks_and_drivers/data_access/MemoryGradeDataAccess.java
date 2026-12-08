@@ -5,40 +5,66 @@ import entities.Event;
 import entities.GradeInfo;
 import use_cases.courses_grade_breakdown.GradeDataAccessInterface;
 
+import java.io.IOException;
+import java.sql.Array;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 
-public class MemoryGradeDataAccess implements GradeDataAccessInterface {
+public class MemoryGradeDataAccess extends SqliteEventDataAccessObject implements GradeDataAccessInterface {
 
-    private final ArrayList<Course> courses = new ArrayList<>();
-    private final ArrayList<Event> events = new ArrayList<>();
+    public MemoryGradeDataAccess(Database db) {super(db);}
 
     public void addCourse(Course course) {
-        courses.add(course);
+        SqliteCourseDataAccessObject courseDAO = new SqliteCourseDataAccessObject(super.getDb());
+        try {
+            courseDAO.save(course);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public void addEvent(Event event) {
-        events.add(event);
+        try {
+            super.save(event);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
     public ArrayList<Course> getAllCourses() {
-        return new ArrayList<>(courses);
+        SqliteCourseDataAccessObject courseDAO = new SqliteCourseDataAccessObject(super.getDb());
+        List<Course> listResult = null;
+        try {
+            listResult = courseDAO.findAll();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return new ArrayList<Course>(listResult);
     }
 
     @Override
     public ArrayList<Event> getEventsByCourseID(String courseId) {
-        ArrayList<Event> result = new ArrayList<>();
-        for (Event event : events) {
-            if (event.getCourseID().equals(courseId)) {
-                result.add(event);
-            }
+        List<Event> listResult = null;
+        try {
+            listResult = super.findByCourse(courseId);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
-        return result;
+
+        return new ArrayList<>(listResult);
     }
 
     public static MemoryGradeDataAccess sampleData() {
-        MemoryGradeDataAccess data = new MemoryGradeDataAccess();
+        Database db = null;
+        try {
+            db = Database.atDefaultLocation();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        MemoryGradeDataAccess data = new MemoryGradeDataAccess(db);
 
         data.addCourse(new Course("CSC207", "CSC207", "Software Design", "#ABCDDE"));
         data.addEvent(new Event("csc207-t1", "Completed 1", "2026-10-12",

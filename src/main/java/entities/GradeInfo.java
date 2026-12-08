@@ -1,5 +1,4 @@
 package entities;
-// TODO: figure out how to handle IllegalArgumentationException on user side
 // want to let user know of the error but able to try again
 /*
   Object for Events that carry a grade.
@@ -29,13 +28,7 @@ public class GradeInfo {
     // Getters
     public double getWeight() { return this.weight; }
     public double getTotal() { return this.total; }
-    // TODO: Decide what to do if not marked yet.
-    public Double getEarned() {
-        if (!isMarked()) {
-            throw new IllegalArgumentException("Has no mark");
-        }
-        return this.earned;
-    }
+    public Double getEarned() { return this.earned; }
     public boolean isMarked() { return this.earned != null; }
 
     // Setters

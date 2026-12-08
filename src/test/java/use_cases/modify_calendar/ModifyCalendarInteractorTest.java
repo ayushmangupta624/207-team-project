@@ -402,4 +402,36 @@ class ModifyCalendarInteractorTest {
         assertEquals("Earned marks cannot be negative.",
                 viewModel.getMessage());
     }
+
+    @Test
+    void testMarkComplete() {
+        dao.add(new Event("e1", "Reading", "2026-12-15", false, "CSC207", null));
+
+        interactor.setCompleted("e1", true);
+        assertTrue(viewModel.isSuccessful());
+        assertTrue(dao.findById("e1").orElseThrow().isCompleted());
+
+        interactor.setCompleted("e1", false);
+        assertTrue(viewModel.isSuccessful());
+        assertFalse(dao.findById("e1").orElseThrow().isCompleted());
+    }
+
+    @Test
+    void testCannotUncompleteMarkedEvent() {
+        dao.add(new Event("e1", "Quiz", "2026-12-15", true, "CSC207",
+                new entities.GradeInfo(10.0, 10.0, 9.0)));
+
+        interactor.setCompleted("e1", false);
+
+        assertFalse(viewModel.isSuccessful());
+        assertTrue(dao.findById("e1").orElseThrow().isCompleted());
+    }
+
+    @Test
+    void testMarkCompleteMissingEvent() {
+        interactor.setCompleted("missing", true);
+
+        assertFalse(viewModel.isSuccessful());
+        assertEquals("Event not found.", viewModel.getMessage());
+    }
 }

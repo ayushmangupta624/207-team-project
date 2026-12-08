@@ -23,6 +23,7 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
     private JButton addRow;
     private JButton removeRow;
     private JComboBox<Course> courseDropdown;
+    private final JTextField targetField = new JTextField(5);
     private final String[] gradeTableNames = new String[]{"name", "total points", "points earned", "weight"};
 
     private GradeCalculatorViewModel gradeCalculatorViewModel;
@@ -80,8 +81,8 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
             }
         });
 
-        resultTable = new JTable(new DefaultTableModel(new Object[][]{{0,0}},
-                new String[]{"predicted", "average"}));
+        resultTable = new JTable(new DefaultTableModel(new Object[][]{{0, 0, "-"}},
+                new String[]{"predicted", "average", "needed on remaining"}));
         resultTable.getModel().addTableModelListener(this);
         JScrollPane resultTablePanel = new JScrollPane(resultTable);
 
@@ -96,9 +97,19 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
                 for (int row = 0; row < dataVector.size(); row++) {
                     data[row] = dataVector.get(row).toArray();
                 }
-                gradeCalculatorController.execute(data);
+                Double target;
+                try {
+                    String text = targetField.getText().trim();
+                    target = text.isEmpty() ? null : Double.valueOf(text);
+                } catch (NumberFormatException ex) {
+                    errorRisen("Target grade must be a number.");
+                    return;
+                }
+                gradeCalculatorController.execute(data, target);
             }
         });
+        calculateButton.add(new JLabel("Target grade (%):"));
+        calculateButton.add(targetField);
         calculateButton.add(calculate);
 
 
@@ -124,10 +135,11 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
 
 
     @Override
-    public void gradesChanged(double predicted, double average) {
+    public void gradesChanged(double predicted, double average, Double required) {
         DefaultTableModel model = (DefaultTableModel) resultTable.getModel();
         model.setValueAt(String.format("%.02f", predicted), 0, 0);
         model.setValueAt(String.format("%.02f", average), 0, 1);
+        model.setValueAt(required == null ? "-" : String.format("%.02f", required), 0, 2);
     }
 
     @Override

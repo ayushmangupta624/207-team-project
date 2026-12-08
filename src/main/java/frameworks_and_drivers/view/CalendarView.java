@@ -7,6 +7,7 @@ import java.time.format.TextStyle;
 import java.util.Calendar;
 import java.util.Locale;
 import entities.Event;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import interface_adapters.calendar.CalendarViewModel;
@@ -18,6 +19,7 @@ public class CalendarView {
     private final CalendarViewModel viewModel;
     private YearMonth month = YearMonth.now();
     private Consumer<String> eventClickListener; // handles what happens when an event is clicked
+    private BiConsumer<String, Boolean> completeListener; // (eventId, completed) from the right-click menu
 
     // create a calendar with a new ViewModel
     public CalendarView() {
@@ -35,6 +37,11 @@ public class CalendarView {
     // set the function that handles event clicks
     public void setEventClickListener(Consumer<String> listener) {
         this.eventClickListener = listener;
+    }
+
+    // set the function that marks an event complete / not complete
+    public void setCompleteListener(BiConsumer<String, Boolean> listener) {
+        this.completeListener = listener;
     }
 
     public JPanel getGrid() {
@@ -105,7 +112,12 @@ public class CalendarView {
                 // if date matches
                 if (event.getDate().equals(date)) {
                     // each event is a button that can be clicked
-                    JButton eventButton = new JButton(event.getName());
+                    JButton eventButton = new JButton(
+                            event.isCompleted() ? "\u2713 " + event.getName() : event.getName());
+                    if (event.isCompleted()) {
+                        eventButton.setForeground(Color.GRAY);
+                    }
+                    eventButton.setComponentPopupMenu(completeMenu(event));
                     // if event clicked, send its ID to listener
                     eventButton.addActionListener(e -> {
                         if (eventClickListener != null) {
@@ -120,5 +132,19 @@ public class CalendarView {
             // display cell on calendar
             grid.add(cell);
         }
+    }
+
+    // right-click menu that toggles whether an event is completed
+    private JPopupMenu completeMenu(Event event) {
+        boolean done = event.isCompleted();
+        JMenuItem toggle = new JMenuItem(done ? "Mark not complete" : "Mark complete");
+        toggle.addActionListener(e -> {
+            if (completeListener != null) {
+                completeListener.accept(event.getId(), !done);
+            }
+        });
+        JPopupMenu menu = new JPopupMenu();
+        menu.add(toggle);
+        return menu;
     }
 }

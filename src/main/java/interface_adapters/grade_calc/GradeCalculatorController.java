@@ -10,8 +10,9 @@ public class GradeCalculatorController {
         this.gradeCalculatorInputBoundary = gradeCalculatorUseCaseInteractor;
     }
 
-    public void execute(Object[][] data) {
-        GradeCalculatorInputData inputData = new GradeCalculatorInputData(data);
+    // target is the desired final grade in %, or null for none
+    public void execute(Object[][] data, Double target) {
+        GradeCalculatorInputData inputData = new GradeCalculatorInputData(data, target);
         this.gradeCalculatorInputBoundary.calculate(inputData);
     }
 }

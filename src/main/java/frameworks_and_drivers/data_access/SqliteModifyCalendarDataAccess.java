@@ -1,6 +1,7 @@
 package frameworks_and_drivers.data_access;
 
 import entities.Event;
+import use_cases.filter_calendar.FilterCalendarDataAccessInterface;
 import use_cases.modify_calendar.ModifyCalendarDataAccessInterface;
 
 import java.sql.SQLException;
@@ -8,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class SqliteModifyCalendarDataAccess
-        implements ModifyCalendarDataAccessInterface {
+        implements ModifyCalendarDataAccessInterface, FilterCalendarDataAccessInterface {
 
     // existing database DAO
     private final SqliteEventDataAccessObject dao;
@@ -55,6 +56,7 @@ public class SqliteModifyCalendarDataAccess
         }
     }
 
+    @Override
     public List<Event> getAllEvents() {
         try {
             return dao.findAll();

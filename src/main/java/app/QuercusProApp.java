@@ -2,6 +2,7 @@ package app;
 
 import api.QuercusGet;
 import entities.Course;
+import entities.Event;
 import entities.GradeInfo;
 import frameworks_and_drivers.data_access.Database;
 import frameworks_and_drivers.data_access.SqliteCourseDataAccessObject;
@@ -15,6 +16,8 @@ import frameworks_and_drivers.view.CoursesGBView;
 import frameworks_and_drivers.view.GradeCalculatorView;
 import frameworks_and_drivers.view.ModifyEventView;
 import interface_adapters.calendar.CalendarViewModel;
+import interface_adapters.filter_calendar.FilterCalendarController;
+import interface_adapters.filter_calendar.FilterCalendarPresenter;
 import interface_adapters.grade_calc.GradeCalculatorController;
 import interface_adapters.grade_calc.GradeCalculatorPresenter;
 import interface_adapters.grade_calc.GradeCalculatorViewModel;
@@ -26,19 +29,27 @@ import interface_adapters.import_quercus.ImportQuercusViewModel;
 import interface_adapters.modify_calendar.ModifyCalendarController;
 import interface_adapters.modify_calendar.ModifyCalendarPresenter;
 import interface_adapters.modify_calendar.ModifyCalendarViewModel;
+import use_cases.filter_calendar.FilterCalendarInteractor;
 import use_cases.grade_calc.GradeCalculatorInteractor;
 import use_cases.grade_calc.GradeTableInteractor;
 import use_cases.import_quercus.ImportQuercusInteractor;
 import use_cases.modify_calendar.ModifyCalendarInteractor;
 
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTabbedPane;
+import javax.swing.JTextField;
 import javax.swing.SwingWorker;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.sql.SQLException;
@@ -135,9 +146,43 @@ public class QuercusProApp {
         importButton.addActionListener(e -> importFromQuercus(importButton));
         calendarToolbar.add(importButton);
 
-        refreshers.add(() -> {
-            calendarViewModel.setEvents(calendarData.getAllEvents());
+        // The calendar always shows events through the current filter, including after a refresh.
+        FilterCalendarController filterController = new FilterCalendarController(
+                new FilterCalendarInteractor(calendarData, new FilterCalendarPresenter(calendarViewModel)));
+        JComboBox<CourseOption> courseFilter = new JComboBox<>();
+        JCheckBox hideCompleted = new JCheckBox("Hide completed");
+        JTextField search = new JTextField(15);
+        Runnable applyFilter = () -> {
+            CourseOption option = (CourseOption) courseFilter.getSelectedItem();
+            filterController.filter(option == null ? null : option.id(), hideCompleted.isSelected(), search.getText());
             calendarView.refresh();
+        };
+        courseFilter.addActionListener(e -> applyFilter.run());
+        hideCompleted.addActionListener(e -> applyFilter.run());
+        search.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                applyFilter.run();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                applyFilter.run();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                applyFilter.run();
+            }
+        });
+        calendarToolbar.add(courseFilter);
+        calendarToolbar.add(hideCompleted);
+        calendarToolbar.add(new JLabel("Search:"));
+        calendarToolbar.add(search);
+
+        refreshers.add(() -> {
+            updateCourseOptions(courseFilter);
+            applyFilter.run();
         });
 
         JPanel panel = new JPanel(new BorderLayout());
@@ -211,6 +256,31 @@ public class QuercusProApp {
             view.refreshCourses();
         });
         return view;
+    }
+
+    /** A choice in the calendar's course filter; id is null for "All courses". */
+    private record CourseOption(String id, String label) {
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    // Rebuilds the course filter from the database, keeping the current choice (without firing an event).
+    private void updateCourseOptions(JComboBox<CourseOption> courseFilter) {
+        CourseOption previous = (CourseOption) courseFilter.getSelectedItem();
+        DefaultComboBoxModel<CourseOption> model = new DefaultComboBoxModel<>();
+        model.addElement(new CourseOption(null, "All courses"));
+        model.addElement(new CourseOption(Event.PERSONAL_COURSE_ID, "Personal"));
+        for (Course course : courses()) {
+            model.addElement(new CourseOption(course.getId(), course.getCode()));
+        }
+        for (int i = 0; previous != null && i < model.getSize(); i++) {
+            if (model.getElementAt(i).equals(previous)) {
+                model.setSelectedItem(model.getElementAt(i));
+            }
+        }
+        courseFilter.setModel(model);
     }
 
     private List<Course> courses() {

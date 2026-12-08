@@ -102,6 +102,20 @@ public class QuercusProApp {
             refreshAll();
         }));
 
+        // Right-click "Mark complete" uses its own presenter so that only failures pop up a message.
+        ModifyCalendarViewModel completeViewModel = new ModifyCalendarViewModel();
+        ModifyCalendarController completeController = new ModifyCalendarController(
+                new ModifyCalendarInteractor(calendarData, new ModifyCalendarPresenter(completeViewModel)));
+        completeViewModel.addPropertyChangeListener(e -> {
+            if (!completeViewModel.isSuccessful()) {
+                showError(completeViewModel.getMessage());
+            }
+        });
+        calendarView.setCompleteListener((eventId, done) -> {
+            completeController.setCompleted(eventId, done);
+            refreshAll();
+        });
+
         JButton addButton = new JButton("Add Event");
         addButton.addActionListener(e -> {
             new ModifyEventView(frame, modifyController, modifyViewModel, courseIds()).setVisible(true);

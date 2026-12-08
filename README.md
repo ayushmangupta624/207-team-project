@@ -92,7 +92,7 @@ All features share one window and one database, so a change in one tab shows up 
 A monthly calendar of all events. Use `<` / `>` to change month.
 
 #### Creating and Editing Events
-"Add Event" creates an event; clicking an event edits or deletes it. Events can be personal or belong to a course, and course events can carry a weight, total and earned mark.
+"Add Event" creates an event; clicking an event edits or deletes it. Right-click an event to mark it complete; completed events show a ✓. Events can be personal or belong to a course, and course events can carry a weight, total and earned mark.
 
 #### Grade Breakdown
 Each course's running grade and a sortable table of its graded events.

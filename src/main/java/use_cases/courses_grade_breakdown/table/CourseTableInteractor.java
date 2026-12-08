@@ -11,26 +11,23 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 
+// Builds a course's table
 public class CourseTableInteractor implements CourseTableInputBoundary {
 
     private final GradeDataAccessInterface gradeDataAccess;
-    private final ViewStateDataAccessInterface viewStateDataAccess;
     private final CourseTableOutputBoundary presenter;
 
     public CourseTableInteractor(GradeDataAccessInterface gradeDataAccess,
-                                 ViewStateDataAccessInterface viewStateDataAccess,
                                  CourseTableOutputBoundary presenter) {
         this.gradeDataAccess = gradeDataAccess;
         this.presenter = presenter;
-        this.viewStateDataAccess = viewStateDataAccess;
     }
 
     @Override
     public void execute(CourseTableInputData inputData) {
 
         String courseId = inputData.getCourseId();
-        // applies the filters
-        FilterOptions filters = pickFilters(inputData);
+        FilterOptions filters = inputData.getFilters();
         // picks the comparator / rules that rows are sorted by
         Comparator<Row> sorter = findSorter(inputData.getSortByColumn(), inputData.isAscending());
 
@@ -40,34 +37,20 @@ public class CourseTableInteractor implements CourseTableInputBoundary {
                 rows.add(buildRow(e));
             }
         }
-        // Uses the provided comparator to sort the list of rows
+        // Uses the provided comparator to sort the list of rows in table
         rows.sort(sorter);
 
         // Bundles info and gives it to presenter
-        presenter.present(new CourseTableOutputData(courseId, filters, rows));
+        presenter.present(new CourseTableOutputData(courseId, filters, inputData.getSortByColumn(),
+                inputData.isAscending(), rows));
 
 
     }
 
-    /**
-     * Picks which filters are applied. New filters overtake saved ones
-     */
-    private FilterOptions pickFilters(CourseTableInputData inputData) {
-        if (inputData.getFilters() != null) {
-            viewStateDataAccess.saveFilters(inputData.getCourseId(), inputData.getFilters());
-            return inputData.getFilters();
-        }
-
-        CoursePanelState saved = viewStateDataAccess.loadAll().get(inputData.getCourseId());
-        if (saved != null) {
-            return saved.getFilters();
-        }
-        return FilterOptions.defaults();
-    }
 
     // Making a row
     private Row buildRow(Event e) {
-        if (!e.isGraded()) {
+        if (!e.isGraded()) {    // no grade info associated
             return new Row(e.getId(), e.getName(), e.getDate(),
                     null, null, null, null);
         }

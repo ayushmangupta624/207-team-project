@@ -4,54 +4,54 @@ import entities.Course;
 import entities.Event;
 import entities.RunningGradeCalc;
 import use_cases.courses_grade_breakdown.CoursesGBOutputData.CourseSummary;
+import use_cases.courses_grade_breakdown.table.CourseTableInputBoundary;
+import use_cases.courses_grade_breakdown.table.CourseTableInputData;
+import use_cases.courses_grade_breakdown.table.SortColumn;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
-import java.util.Map;
 
 public class CoursesGBInteractor implements CoursesGBInputBoundary{
 
     private final GradeDataAccessInterface gradeDataAccess;
-    private final ViewStateDataAccessInterface viewStateDataAccess;
+    private final CourseTableInputBoundary courseTable;
     private final CoursesGBOutputBoundary presenter;
 
     public CoursesGBInteractor(GradeDataAccessInterface gradeDataAccess,
-                               ViewStateDataAccessInterface viewStateDataAccess,
+                               CourseTableInputBoundary courseTable,
                                CoursesGBOutputBoundary presenter) {
         this.gradeDataAccess = gradeDataAccess;
-        this.viewStateDataAccess = viewStateDataAccess;
+        this.courseTable = courseTable;
         this.presenter = presenter;
     }
 
     @Override
     public void execute() {
 
-        Map<String, CoursePanelState> saved = viewStateDataAccess.loadAll();
-        ArrayList<CourseSummary> courseSummaries = new ArrayList<>();
-
-        for (Course course: gradeDataAccess.getAllCourses()) {
-            ArrayList<Event> events = gradeDataAccess.getEventsByCourseID(course.getId());
-            // Can be null, meaning no applicable events
-            Double runningGrade = RunningGradeCalc.calculate(events);
-
-            // Getting the state of the course panel
-            CoursePanelState state = saved.get(course.getId());
-            if (state == null) {
-                state = CoursePanelState.defaults(course.getId());
-            }
-
-            courseSummaries.add(new CourseSummary(course.getId(), course.getCode(), course.getName(),
-                    runningGrade, state.isExpanded()));
-
-        }
+        ArrayList<CourseSummary> courseSummaries = buildSummaries();
 
         presenter.present(new CoursesGBOutputData(courseSummaries));
+
+        for (CourseSummary summary : courseSummaries) {
+            courseTable.execute(new CourseTableInputData(summary.getCourseID(),
+                    FilterOptions.defaults(), SortColumn.DEFAULT_COLUMN,
+                    SortColumn.DEFAULT_ASCENDING));
+        }
+
     }
 
-    @Override
-    public void setExpanded(String courseId, boolean expanded) {
-        viewStateDataAccess.saveExpanded(courseId, expanded);
+    private ArrayList<CourseSummary> buildSummaries() {
+        ArrayList<CourseSummary> summaries = new ArrayList<>();
+
+        for (Course course : gradeDataAccess.getAllCourses()) {
+            ArrayList<Event> events = gradeDataAccess.getEventsByCourseID(course.getId());
+            Double percent = RunningGradeCalc.calculate(events);
+            summaries.add(new CourseSummary(course.getId(), course.getCode(),
+                    course.getName(), percent));
+        }
+        return summaries;
+
     }
+
 
 
 }

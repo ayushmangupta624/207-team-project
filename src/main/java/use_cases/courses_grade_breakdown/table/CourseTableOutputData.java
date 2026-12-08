@@ -9,18 +9,24 @@ public class CourseTableOutputData {
 
     private final String courseId;
     private final FilterOptions filters;
+    private final String sortColumn;
+    private final boolean ascending;
     private final ArrayList<Row> rows;
 
     public CourseTableOutputData(String courseId, FilterOptions filters,
-                                 ArrayList<Row> rows) {
+                                 String sortColumn, boolean ascending, ArrayList<Row> rows) {
         this.courseId = courseId;
         this.filters = filters;
+        this.sortColumn = sortColumn;
+        this.ascending = ascending;
         this.rows = rows;
     }
 
     // Getters
     public String getCourseId() { return courseId; }
     public FilterOptions getFilters() { return filters; }
+    public String getSortColumn() { return sortColumn; }
+    public boolean isAscending() { return ascending; }
     public ArrayList<Row> getRows() { return rows; }
 
     /**

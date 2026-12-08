@@ -30,12 +30,19 @@ public final class Database {
     On my (Ayushman's) machine this is /home/<username>/.quercuspro/quercuspro.db
      */
     public static Database atDefaultLocation() throws IOException{
+        return atDefaultLocation("quercuspro.db");
+    }
+
+    /*
+    Same as above, but with a different file name in ~/.quercuspro (e.g. a separate demo database).
+     */
+    public static Database atDefaultLocation(String fileName) throws IOException{
         //Get the file system path to the user's home directory
         Path dir = Paths.get(System.getProperty("user.home"), ".quercuspro");
         //Essentially mkdir -p, can also throw IOException if e.g. no write perms
         Files.createDirectories(dir);
         //Call Database constructor and store db file url. sqlite will create file lazily during first connection.
-        return new Database("jdbc:sqlite:" + dir.resolve("quercuspro.db"));
+        return new Database("jdbc:sqlite:" + dir.resolve(fileName));
     }
 
     /*

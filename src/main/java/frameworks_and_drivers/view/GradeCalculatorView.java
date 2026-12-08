@@ -135,6 +135,27 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
         JOptionPane.showMessageDialog(null, error);
     }
 
+    /*
+     * Reloads the course dropdown from the view model, keeping the selected course if it still exists.
+     * Loads the table if no course was selected before.
+     */
+    public void refreshCourses() {
+        Course previous = (Course) courseDropdown.getSelectedItem();
+        Course[] courses = gradeCalculatorViewModel.getState().getCourses();
+        courseDropdown.setModel(new DefaultComboBoxModel<>(courses));
+        if (previous != null) {
+            for (Course course : courses) {
+                if (course.getId().equals(previous.getId())) {
+                    courseDropdown.setSelectedItem(course);
+                    return;
+                }
+            }
+        }
+        if (courseDropdown.getSelectedItem() != null && gradeTableController != null) {
+            gradeTableController.display((Course) courseDropdown.getSelectedItem());
+        }
+    }
+
     public void setGradeTableController(GradeTableController gradeTableController) {
         this.gradeTableController = gradeTableController;
     }

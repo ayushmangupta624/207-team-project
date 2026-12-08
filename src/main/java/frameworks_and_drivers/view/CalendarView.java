@@ -57,11 +57,9 @@ public class CalendarView {
     }
 
     private void populateNavigationBar() {
-        grid.add(makeButton("View", () -> {}));
-        grid.add(makeButton("Search", () -> {}));
-        grid.add(makeEmpty());
-        grid.add(makeEmpty());
-        grid.add(makeButton("Import", () -> {}));
+        for (int i = 0; i < 5; i++) {
+            grid.add(makeEmpty());
+        }
         grid.add(makeButton("<", () -> shiftMonth(-1)));
         grid.add(makeButton(">", () -> shiftMonth(1)));
     }

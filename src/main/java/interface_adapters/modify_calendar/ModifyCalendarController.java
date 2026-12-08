@@ -29,5 +29,9 @@ public class ModifyCalendarController {
         interactor.deleteEvent(eventId);
     }
 
+    public void setCompleted(String eventId, boolean completed) {
+        interactor.setCompleted(eventId, completed);
+    }
+
 
 }

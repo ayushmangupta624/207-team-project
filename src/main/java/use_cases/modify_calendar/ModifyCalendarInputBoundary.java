@@ -8,4 +8,7 @@ public interface ModifyCalendarInputBoundary {
 
     // delete event using ID
     void deleteEvent(String eventID);
+
+    // mark an event as completed or not completed
+    void setCompleted(String eventId, boolean completed);
 }

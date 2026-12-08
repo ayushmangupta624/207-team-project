@@ -111,6 +111,26 @@ public class ModifyCalendarInteractor implements ModifyCalendarInputBoundary {
         presenter.prepareSuccessView(new ModifyCalendarOutputData(eventId, "Event deleted successfully."));
     }
 
+    @Override
+    public void setCompleted(String eventId, boolean completed) {
+        try {
+            Event event = eventId == null ? null : dataAccess.findById(eventId).orElse(null);
+            if (event == null) {
+                presenter.prepareFailView("Event not found.");
+                return;
+            }
+            // the entity refuses to un-complete an event that already has a mark
+            event.markCompleted(completed);
+            dataAccess.update(event);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            presenter.prepareFailView(e.getMessage());
+            return;
+        }
+
+        String message = completed ? "Event marked complete." : "Event marked not complete.";
+        presenter.prepareSuccessView(new ModifyCalendarOutputData(eventId, message));
+    }
+
     // if input invalid, return an error message; if valid, return null
     private String validate(ModifyCalendarInputData inputData) {
 

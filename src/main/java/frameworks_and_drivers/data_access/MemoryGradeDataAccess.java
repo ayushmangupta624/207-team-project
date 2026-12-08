@@ -14,9 +14,6 @@ import java.util.List;
 
 public class MemoryGradeDataAccess extends SqliteEventDataAccessObject implements GradeDataAccessInterface {
 
-    // private final ArrayList<Course> courses = new ArrayList<>();
-    // private final ArrayList<Event> events = new ArrayList<>();
-
     public MemoryGradeDataAccess(Database db) {super(db);}
 
     public void addCourse(Course course) {
@@ -26,7 +23,6 @@ public class MemoryGradeDataAccess extends SqliteEventDataAccessObject implement
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        // courses.add(course);
     }
 
     public void addEvent(Event event) {
@@ -35,8 +31,6 @@ public class MemoryGradeDataAccess extends SqliteEventDataAccessObject implement
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-
-       // events.add(event);
     }
 
     @Override

@@ -51,7 +51,7 @@ public class CourseTableInteractor implements CourseTableInputBoundary {
     // Making a row
     private Row buildRow(Event e) {
         if (!e.isGraded()) {    // no grade info associated
-            return new Row(e.getId(), e.getName(), e.getDate(),
+            return new Row(e.getId(), e.getName(), e.getLocalDate(),
                     null, null, null, null);
         }
 
@@ -66,7 +66,7 @@ public class CourseTableInteractor implements CourseTableInputBoundary {
             earned = gradeInfo.getEarned();
             courseGradePercent = (earned / total) * weight;
         }
-        return new Row(e.getId(), e.getName(), e.getDate(),
+        return new Row(e.getId(), e.getName(), e.getLocalDate(),
                 courseGradePercent, weight, earned, total);
     }
 

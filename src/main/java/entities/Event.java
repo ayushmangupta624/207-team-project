@@ -8,12 +8,12 @@ public class Event {
 
     private String id;
     private String name;
-    private LocalDate date;  // TODO: Figure out date format
+    private String date;
     private boolean completed;
     private final String courseID;  // null = personal
     private GradeInfo grade;  // null = no grade associated
 
-    public Event(String id, String name, LocalDate date, boolean completed,
+    public Event(String id, String name, String date, boolean completed,
                  String courseID, GradeInfo grade) {
         // Personal events can't be graded
         if (courseID == null && grade != null) {
@@ -31,7 +31,10 @@ public class Event {
     // Getters
     public String getId() { return this.id; }
     public String getName() { return this.name; }
-    public LocalDate getDate() { return this.date; }
+    public String getDate() { return this.date; }
+    public LocalDate getLocalDate() {
+        return LocalDate.parse(this.getDate());
+    }
     public boolean isCompleted() { return this.completed; }
     // Personal is a "Course" ?
     public String getCourseID() {

@@ -4,7 +4,7 @@
 
 QuercusPro is a desktop application that helps University of Toronto students keep track of their courses, assignments, grades and personal commitments in one place.
 
-The application includes a calendar where students can manage their schedules and a grade tracker where they can keep track of their marks and calculate their course averages. Course information can be retrieved from Quercus, and students can manually add or change information as needed.
+The application includes a calendar where students can manage their schedules and a grade tracker where they can keep track of their marks and calculate their course averages. Course and assignment information can be retrieved from Quercus, and students can manually add or change information as needed.
 
 Ideally, QuercusPro could eventually be integrated directly into Quercus, allowing students to manage their schedules, deadlines and grades without having to switch between different applications.
 
@@ -29,7 +29,7 @@ Ideally, QuercusPro could eventually be integrated directly into Quercus, allowi
 
 ## API - Instructure Canvas API
 
-We use the Canvas REST API to retrieve course information from Quercus, including course names, codes and IDs. This information is stored locally using SQLite.
+We use the Canvas REST API to retrieve course information, assignment deadlines and available assessment weights from Quercus. This information is stored locally using SQLite.
 
 [Instructure Canvas API Documentation](https://developerdocs.instructure.com/services/canvas)
 
@@ -40,9 +40,11 @@ We use the Canvas REST API to retrieve course information from Quercus, includin
 - Categorize academic and personal events
 - Add grades and weights to assessments
 - Mark assignments as completed
-- Filter calendar events by course or category
+- Filter and search calendar events
+- Import courses and assignments from Quercus
 - View current course grades
 - Enter hypothetical grades and calculate predicted averages
+- Calculate the average needed to achieve a target grade
 - Save and load course and calendar information between sessions
 
 ## Use Cases
@@ -50,11 +52,11 @@ We use the Canvas REST API to retrieve course information from Quercus, includin
 #### Use case 1: Manage Calendar Events - Anita
 Add, edit, reschedule, delete and categorize calendar events. Students can also change existing deadlines, grades and assessment weights.
 
-#### Use case 2: Import Syllabus Deadlines - Ayushman
-Extract assignment deadlines and grade weights from course syllabi and add them to the calendar.
+#### Use case 2: Import Academic Deadlines - Ayushman
+Import courses, assignment deadlines and available grade weights directly from Quercus and add them to the calendar.
 
 #### Use case 3: Manage Calendar Tasks - Ali
-Keep track of completed and upcoming assignments and filter calendar events by course or category.
+Keep track of completed and upcoming assignments and filter calendar events by course or completion status.
 
 #### Use case 4: Calculate Course Grades - Judy
 Calculate and display current course grades based on assessment marks and weights.
@@ -62,9 +64,9 @@ Calculate and display current course grades based on assessment marks and weight
 #### Use case 5: Calculate Hypothetical Grades - Lucas
 Allow students to enter hypothetical grades and see how they affect their predicted final average.
 
-The use cases above describe our intended MVP. Some features are still being integrated.
+All five use cases are integrated into one application using a shared SQLite database.
 
-## GUI Sketches
+## Original GUI Sketches
 
 #### Main dashboard
 <img width="857" height="612" alt="image" src="https://github.com/user-attachments/assets/59535862-7329-48d6-8e1e-93b4467f3ba4" />
@@ -78,9 +80,23 @@ The use cases above describe our intended MVP. Some features are still being int
 
 ## Running
 
-Run `app.Main` (in IntelliJ, or `mvn compile exec:java -Dexec.mainClass=app.Main`). Your data is stored in `~/.quercuspro/quercuspro.db`.
+Requirements: Java 26 and Maven.
 
-Pass `--demo` to use a separate database, `~/.quercuspro/demo.db`, filled with sample courses and events. Your own data is left untouched.
+Run `app.Main` in IntelliJ, or use:
+
+```bash
+mvn compile exec:java -Dexec.mainClass=app.Main
+```
+
+Your data is stored in `~/.quercuspro/quercuspro.db`.
+
+To run in demo mode:
+
+```bash
+mvn compile exec:java -Dexec.mainClass=app.Main -Dexec.args="--demo"
+```
+
+Demo mode uses a separate database, `~/.quercuspro/demo.db`, filled with sample courses and events. Your own data is left untouched.
 
 Run the tests with `mvn test`.
 
@@ -98,12 +114,33 @@ A monthly calendar of all events. Use `<` / `>` to change month.
 The calendar toolbar can show only one course (or personal events), hide completed events, and search event names.
 
 #### Import from Quercus
-"Import from Quercus" fetches your current courses and every assignment with a due date. If the course weights its assignment groups on Quercus, each assignment gets its group's weight, split by points. Otherwise Quercus doesn't know the weights, so assignments come in ungraded and you can add weights from the syllabus by clicking them. Importing again updates names and dates but keeps your completion status, marks and the weights you entered.
+"Import from Quercus" fetches your current courses and assignments with a due date. If the course weights its assignment groups on Quercus, each assignment gets a portion of its group's weight, split by points. Otherwise Quercus doesn't know the weights, so assignments come in ungraded and you can add weights from the syllabus by clicking them. Importing again updates names and dates but keeps your completion status, marks and the weights you entered.
 
 It uses the API token in `QUERCUS_API_KEY` (an environment variable or a line in `.env`); if neither is set, the app asks for one. Create a token in Quercus under Account > Settings > New access token.
+
+API tokens should never be committed to the repository.
 
 #### Grade Breakdown
 Each course's running grade and a sortable table of its graded events.
 
 #### Grade Calculator
 Pick a course to load its graded events, edit or add hypothetical marks, and press Calculate for the predicted final grade. Enter a target grade to also see the average you need on the remaining, unmarked work.
+
+## Software Design
+
+The application follows Clean Architecture, separating business logic from the user interface and database implementations.
+
+- Entities represent courses, events and grades.
+- Use cases contain business logic and boundaries.
+- Interface adapters include controllers, presenters and view models.
+- Frameworks and drivers include Swing views and SQLite data access implementations.
+
+## Testing
+
+The project uses JUnit for automated testing and GitHub Actions for continuous integration. Tests cover event modification, filtering, grade calculations, API parsing and database operations.
+
+Run the verification build with `mvn verify`.
+
+## Final Presentation
+
+- [Presentation Slides (PDF)](projectpresentation.pdf)

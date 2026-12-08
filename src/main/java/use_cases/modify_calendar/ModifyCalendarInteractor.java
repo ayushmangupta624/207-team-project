@@ -40,8 +40,15 @@ public class ModifyCalendarInteractor implements ModifyCalendarInputBoundary {
         } else {
             eventId = inputData.getEventId();
 
-            if (dataAccess.findById(eventId).isEmpty()) { // if no ID
-                presenter.prepareFailView("Event not found.");
+            try {
+                // check that event exists
+                if (dataAccess.findById(eventId).isEmpty()) {
+                    presenter.prepareFailView("Event not found.");
+                    return;
+                }
+            } catch (IllegalStateException e) {
+                // handle database lookup error
+                presenter.prepareFailView(e.getMessage());
                 return;
             }
         }
@@ -62,10 +69,16 @@ public class ModifyCalendarInteractor implements ModifyCalendarInputBoundary {
         // create the event using the validated information
         Event event = new Event(eventId, inputData.getName().trim(), inputData.getDate(), completed, courseId, grade);
 
-        if (isNew) { // save a new event
-            dataAccess.add(event);
-        } else { // replace an existing event
-            dataAccess.update(event);
+        try {
+            if (isNew) { // save new event
+                dataAccess.add(event);
+            } else { // replace existing event
+                dataAccess.update(event);
+            }
+        } catch (IllegalStateException e) {
+            // notify user if database operation fails
+            presenter.prepareFailView(e.getMessage());
+            return;
         }
 
         String message = isNew                   // condition
@@ -79,15 +92,21 @@ public class ModifyCalendarInteractor implements ModifyCalendarInputBoundary {
     @Override
     public void deleteEvent(String eventId) {
 
-        // check that the event exists before deleting it
-        if (eventId == null || dataAccess.findById(eventId).isEmpty()) {
-            presenter.prepareFailView("Event not found.");
+        try {
+            // check that the event exists before deleting it
+            if (eventId == null || dataAccess.findById(eventId).isEmpty()) {
+                presenter.prepareFailView("Event not found.");
+                return;
+            }
+            // delete event from storage
+            dataAccess.delete(eventId);
+        } catch (IllegalStateException e) {
+            // notify user if deletion fails
+            presenter.prepareFailView(e.getMessage());
             return;
         }
 
-        dataAccess.delete(eventId);
-
-        // create output data object, pass that object to the presenter
+        // create output data object, pass that object to the presenter, notify presenter of successful deletion
         presenter.prepareSuccessView(new ModifyCalendarOutputData(eventId, "Event deleted successfully."));
     }
 

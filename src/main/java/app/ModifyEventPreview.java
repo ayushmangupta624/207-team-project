@@ -2,23 +2,24 @@ package app;
 
 import javax.swing.SwingUtilities;
 import java.util.List;
-
-import data_access.InMemoryModifyCalendarDataAccess;
+import frameworks_and_drivers.data_access.Database;
+import frameworks_and_drivers.data_access.SqliteEventDataAccessObject;
+import frameworks_and_drivers.data_access.SqliteModifyCalendarDataAccess;
+import frameworks_and_drivers.data_access.SqliteCourseDataAccessObject;
+import java.io.IOException;
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
 import interface_adapters.modify_calendar.ModifyCalendarController;
 import interface_adapters.modify_calendar.ModifyCalendarPresenter;
 import interface_adapters.modify_calendar.ModifyCalendarViewModel;
 import use_cases.modify_calendar.ModifyCalendarInteractor;
-import view.ModifyEventView;
-import entities.Event;
-import interface_adapter.calendar.CalendarEntry;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import interface_adapter.calendar.CalendarViewModel;
-import view.CalendarView;
+import frameworks_and_drivers.view.ModifyEventView;
 import javax.swing.JFrame;
 import javax.swing.JButton;
 import java.awt.BorderLayout;
 import entities.GradeInfo;
+import interface_adapters.calendar.CalendarViewModel;
+import frameworks_and_drivers.view.CalendarView;
 
 // connect instances of all the classes for a preview of app
 public class ModifyEventPreview {
@@ -28,8 +29,30 @@ public class ModifyEventPreview {
         // runs the following code on the special thread responsible for handing the GUI
         SwingUtilities.invokeLater(() -> {
 
-            // temporary storage for events
-            InMemoryModifyCalendarDataAccess dao = new InMemoryModifyCalendarDataAccess();
+            SqliteModifyCalendarDataAccess dao;
+            List<String> courseIds;
+
+            try {
+                // open database and initialize tables
+                Database db = Database.atDefaultLocation();
+                db.initSchema();
+
+                // connect to event storage
+                dao = new SqliteModifyCalendarDataAccess(new SqliteEventDataAccessObject(db));
+
+                // retrieve courses from database
+                SqliteCourseDataAccessObject courseDao = new SqliteCourseDataAccessObject(db);
+
+                // get IDs of existing courses
+                courseIds = courseDao.findAll().stream()
+                        .map(course -> course.getId())
+                        .toList();
+
+            } catch (IOException | SQLException e) {
+                // display error if database setup fails
+                JOptionPane.showMessageDialog(null, e.getMessage());
+                return;
+            }
 
             // create ViewModel to store results
             ModifyCalendarViewModel viewModel = new ModifyCalendarViewModel();
@@ -50,8 +73,9 @@ public class ModifyEventPreview {
             CalendarView calendarView = new CalendarView(calendarViewModel);
 
             // fill calendar with existing events
-            // retrieves events from DAO, convert them to calendar entries, then updates ViewModel
-            calendarViewModel.setEvents(getCalendarEntries(dao));
+            // retrieves events from DAO and display them
+            calendarViewModel.setEvents(dao.getAllEvents());
+            calendarView.refresh();
 
             // create main window
             JFrame frame = new JFrame("QuercusPro");
@@ -77,8 +101,7 @@ public class ModifyEventPreview {
                             ? null : grade.getEarned();
 
                     // create popup for editing
-                    ModifyEventView eventView = new ModifyEventView(frame, controller, viewModel,
-                            List.of("CSC207", "CSC236", "CSC258", "MAT235", "STA237"));
+                    ModifyEventView eventView = new ModifyEventView(frame, controller, viewModel, courseIds);
 
                     // Fill the popup with the existing event information.
                     eventView.loadEvent(event.getId(), event.getName(), event.getDate(), event.getCourseID(),
@@ -88,7 +111,8 @@ public class ModifyEventPreview {
                     eventView.setVisible(true);
 
                     // when popup closes, retrieve latest stored events and update calendar
-                    calendarViewModel.setEvents(getCalendarEntries(dao));
+                    calendarViewModel.setEvents(dao.getAllEvents());
+                    calendarView.refresh();
                 });
             });
 
@@ -98,32 +122,21 @@ public class ModifyEventPreview {
             addButton.addActionListener(e -> {
 
                 // create empty event popup
-                ModifyEventView eventView = new ModifyEventView(frame, controller, viewModel,
-                        List.of("CSC207", "CSC236", "CSC258", "MAT235", "STA237"));
+                ModifyEventView eventView = new ModifyEventView(frame, controller, viewModel, courseIds);
 
                 eventView.setVisible(true);
 
                 // refresh calendar after popup closes
-                calendarViewModel.setEvents(getCalendarEntries(dao));
+                calendarViewModel.setEvents(dao.getAllEvents());
+                calendarView.refresh();
             });
 
             frame.add(addButton, BorderLayout.NORTH); // add event on top
-            frame.add(calendarView, BorderLayout.CENTER);
+            frame.add(calendarView.getGrid(), BorderLayout.CENTER); // add calendar panel to main window
 
             frame.setSize(1000, 700);
             frame.setLocationRelativeTo(null); // center on screen
             frame.setVisible(true);
         });
-    }
-
-    // convert the events (all info) into calendar entries to display (only ID, name, date)
-    private static List<CalendarEntry> getCalendarEntries(InMemoryModifyCalendarDataAccess dao) {
-        List<CalendarEntry> entries = new ArrayList<>();
-        // create calendar entry then add to entries list
-        for (Event event : dao.getAllEvents()) {
-            CalendarEntry entry = new CalendarEntry(event.getId(), event.getName(), LocalDate.parse(event.getDate()));
-            entries.add(entry);
-        }
-        return entries;
     }
 }

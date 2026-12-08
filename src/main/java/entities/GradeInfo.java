@@ -41,19 +41,19 @@ public class GradeInfo {
     // Setters
     // Package private, accessed by Event
     void setWeight(double newWeight) {
-        if (weight < 0 || weight > 100) {
+        if (newWeight < 0 || newWeight > 100) {
             throw new IllegalArgumentException("Weight must be a value from 0 - 100");
         }
         this.weight = newWeight;
     }
     void setTotal(double newTotal) {
-        if (total <= 0 ) {
+        if (newTotal <= 0) {
             throw new IllegalArgumentException("total mark must be positive");
         }
         this.total = newTotal;
     }
     void setEarned(Double newEarned) {
-        if (earned != null && earned < 0) {
+        if (newEarned != null && newEarned < 0) {
             throw new IllegalArgumentException("Earned mark must be positive");
         }
         this.earned = newEarned;

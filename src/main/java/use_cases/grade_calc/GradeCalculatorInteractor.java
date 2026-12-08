@@ -12,6 +12,11 @@ public class GradeCalculatorInteractor implements GradeCalculatorInputBoundary {
     @Override
     public void calculate(GradeCalculatorInputData data) {
         Object[][] rows = data.getData();
+        Double target = data.getTarget();
+        if (target != null && (!Double.isFinite(target) || target < 0 || target > 100)) {
+            gradeCalculatorOutputBoundary.prepareFailView("Target grade must be between 0 and 100.");
+            return;
+        }
         Assessment[] assessments = new Assessment[rows.length];
         if (rows.length == 0) {
             gradeCalculatorOutputBoundary.prepareFailView("No data entered");
@@ -50,7 +55,8 @@ public class GradeCalculatorInteractor implements GradeCalculatorInputBoundary {
         }
         double predicted = calculatePredicted(assessments);
         double average = calculateAverage(assessments);
-        GradeCalculatorOutputData outputData = new GradeCalculatorOutputData(predicted, average);
+        Double required = calculateRequired(assessments, target);
+        GradeCalculatorOutputData outputData = new GradeCalculatorOutputData(predicted, average, required);
         gradeCalculatorOutputBoundary.prepareSuccessView(outputData);
     }
 
@@ -78,6 +84,27 @@ public class GradeCalculatorInteractor implements GradeCalculatorInputBoundary {
         } else {
             return 0;
         }
+    }
+
+    /* Calculates the average needed on the remaining (unmarked) weight to finish with the target grade.
+     * Returns null if there is no target or no weight left.
+     */
+    public Double calculateRequired(Assessment[] assessments, Double target) {
+        if (target == null) {
+            return null;
+        }
+        double weightDone = 0;
+        for (Assessment assessment : assessments) {
+            if (assessment.getTotal() > 0 && assessment.getEarned() >= 0) {
+                weightDone += assessment.getWeight();
+            }
+        }
+        double weightLeft = 100 - weightDone;
+        if (weightLeft <= 0) {
+            return null;
+        }
+        double earnedSoFar = calculateAverage(assessments) * weightDone / 100;
+        return (target - earnedSoFar) / weightLeft * 100;
     }
 
     // Calculates running average of assessments

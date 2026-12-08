@@ -2,49 +2,44 @@ package frameworks_and_drivers.data_access;
 
 import entities.Assessment;
 import entities.Event;
-import entities.GradeInfo;
 import use_cases.grade_calc.GradeCalculatorDataAccessInterface;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
-public class SqliteGradeCalculatorDataAccessObject extends SqliteEventDataAccessObject implements GradeCalculatorDataAccessInterface {
+/** Supplies the grade calculator with a course's graded events, stored in SQLite. */
+public class SqliteGradeCalculatorDataAccessObject implements GradeCalculatorDataAccessInterface {
 
-    public SqliteGradeCalculatorDataAccessObject(Database db) {super(db);}
+    private final SqliteCourseDataAccessObject courses;
+    private final SqliteEventDataAccessObject events;
+
+    public SqliteGradeCalculatorDataAccessObject(Database db) {
+        this.courses = new SqliteCourseDataAccessObject(db);
+        this.events = new SqliteEventDataAccessObject(db);
+    }
 
     @Override
     public boolean courseExists(String courseId) {
-        SqliteCourseDataAccessObject courseDAO = new SqliteCourseDataAccessObject(super.getDb());
         try {
-            courseDAO.findById(courseId);
-            return true;
+            return courses.findById(courseId).isPresent();
         } catch (SQLException e) {
-            return false;
+            throw new IllegalStateException("Could not look up course", e);
         }
     }
 
-
+    /** Returns one assessment per graded event; ungraded events have no marks to calculate with. */
     @Override
     public Assessment[] get(String courseId) {
-        Event[] events;
+        List<Assessment> assessments = new ArrayList<>();
         try {
-            events =  super.findByCourse(courseId).toArray(new Event[]{});
-        } catch (SQLException e) {
-            return new Assessment[]{new Assessment(null, null, null, null)};
-        }
-
-        Assessment[] assessments = new Assessment[events.length];
-        for (int i = 0; i < events.length; i++) {
-            Event event = events[i];
-            GradeInfo gradeInfo;
-            if (event.isGraded()) {
-                gradeInfo = event.getGrade().get();
-            } else {
-                gradeInfo = new GradeInfo(null, null, null);
+            for (Event event : events.findByCourse(courseId)) {
+                event.getGrade().ifPresent(grade -> assessments.add(new Assessment(
+                        event.getName(), grade.getTotal(), grade.getEarned(), grade.getWeight())));
             }
-            Assessment newAssessment = new Assessment(event.getName(), gradeInfo.getTotal(), gradeInfo.getEarned(),
-                    gradeInfo.getWeight());
-            assessments[i] = newAssessment;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not load assessments", e);
         }
-        return assessments;
+        return assessments.toArray(new Assessment[0]);
     }
 }

@@ -1,0 +1,161 @@
+package app;
+
+import entities.Course;
+import entities.GradeInfo;
+import frameworks_and_drivers.data_access.Database;
+import frameworks_and_drivers.data_access.SqliteCourseDataAccessObject;
+import frameworks_and_drivers.data_access.SqliteEventDataAccessObject;
+import frameworks_and_drivers.data_access.SqliteGradeCalculatorDataAccessObject;
+import frameworks_and_drivers.data_access.SqliteGradeDataAccess;
+import frameworks_and_drivers.data_access.SqliteModifyCalendarDataAccess;
+import frameworks_and_drivers.view.CalendarView;
+import frameworks_and_drivers.view.CoursesGBView;
+import frameworks_and_drivers.view.GradeCalculatorView;
+import frameworks_and_drivers.view.ModifyEventView;
+import interface_adapters.calendar.CalendarViewModel;
+import interface_adapters.grade_calc.GradeCalculatorController;
+import interface_adapters.grade_calc.GradeCalculatorPresenter;
+import interface_adapters.grade_calc.GradeCalculatorViewModel;
+import interface_adapters.grade_calc.GradeTableController;
+import interface_adapters.grade_calc.GradeTablePresenter;
+import interface_adapters.modify_calendar.ModifyCalendarController;
+import interface_adapters.modify_calendar.ModifyCalendarPresenter;
+import interface_adapters.modify_calendar.ModifyCalendarViewModel;
+import use_cases.grade_calc.GradeCalculatorInteractor;
+import use_cases.grade_calc.GradeTableInteractor;
+import use_cases.modify_calendar.ModifyCalendarInteractor;
+
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Builds the main window and connects every feature to one shared database.
+ * Each tab registers a refresher; anything that changes stored data calls {@link #refreshAll()}
+ * so every tab shows the same, current data.
+ */
+public class QuercusProApp {
+
+    private final Database db;
+    private final SqliteCourseDataAccessObject courseDao;
+    private final SqliteModifyCalendarDataAccess calendarData;
+
+    private final JFrame frame = new JFrame("QuercusPro");
+    private final JPanel calendarToolbar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+    private final List<Runnable> refreshers = new ArrayList<>();
+
+    public QuercusProApp(Database db) {
+        this.db = db;
+        this.courseDao = new SqliteCourseDataAccessObject(db);
+        this.calendarData = new SqliteModifyCalendarDataAccess(new SqliteEventDataAccessObject(db));
+    }
+
+    public void show() {
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("Calendar", buildCalendarTab());
+        tabs.addTab("Grade Breakdown", buildGradeBreakdownTab());
+        tabs.addTab("Grade Calculator", buildGradeCalculatorTab());
+
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.add(tabs);
+        frame.setSize(1100, 750);
+        frame.setLocationRelativeTo(null);
+        refreshAll();
+        frame.setVisible(true);
+    }
+
+    /** Re-reads the database into every tab. */
+    void refreshAll() {
+        try {
+            refreshers.forEach(Runnable::run);
+        } catch (IllegalStateException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    private JComponent buildCalendarTab() {
+        ModifyCalendarViewModel modifyViewModel = new ModifyCalendarViewModel();
+        ModifyCalendarController modifyController = new ModifyCalendarController(
+                new ModifyCalendarInteractor(calendarData, new ModifyCalendarPresenter(modifyViewModel)));
+
+        CalendarViewModel calendarViewModel = new CalendarViewModel();
+        CalendarView calendarView = new CalendarView(calendarViewModel);
+
+        // Clicking an event opens it for editing; the dialog is modal, so refresh once it closes.
+        calendarView.setEventClickListener(eventId -> calendarData.findById(eventId).ifPresent(event -> {
+            GradeInfo grade = event.getGrade().orElse(null);
+            ModifyEventView dialog = new ModifyEventView(frame, modifyController, modifyViewModel, courseIds());
+            dialog.loadEvent(event.getId(), event.getName(), event.getDate(), event.getCourseID(),
+                    event.isCompleted(), event.isGraded(),
+                    grade == null ? null : grade.getWeight(),
+                    grade == null ? null : grade.getTotal(),
+                    grade == null ? null : grade.getEarned());
+            dialog.setVisible(true);
+            refreshAll();
+        }));
+
+        JButton addButton = new JButton("Add Event");
+        addButton.addActionListener(e -> {
+            new ModifyEventView(frame, modifyController, modifyViewModel, courseIds()).setVisible(true);
+            refreshAll();
+        });
+        calendarToolbar.add(addButton);
+
+        refreshers.add(() -> {
+            calendarViewModel.setEvents(calendarData.getAllEvents());
+            calendarView.refresh();
+        });
+
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(calendarToolbar, BorderLayout.NORTH);
+        panel.add(calendarView.getGrid(), BorderLayout.CENTER);
+        return panel;
+    }
+
+    private JComponent buildGradeBreakdownTab() {
+        CoursesGBView view = CoursesGBViewFactory.create(new SqliteGradeDataAccess(db));
+        refreshers.add(view::loadCourses);
+        return view;
+    }
+
+    private JComponent buildGradeCalculatorTab() {
+        GradeCalculatorViewModel viewModel = new GradeCalculatorViewModel();
+        viewModel.getState().setCourses(new Course[0]);
+
+        GradeCalculatorView view = new GradeCalculatorView(viewModel);
+        view.setGradeTableController(new GradeTableController(new GradeTableInteractor(
+                new GradeTablePresenter(viewModel), new SqliteGradeCalculatorDataAccessObject(db))));
+        view.setGradeCalculatorController(new GradeCalculatorController(
+                new GradeCalculatorInteractor(new GradeCalculatorPresenter(viewModel))));
+
+        refreshers.add(() -> {
+            viewModel.getState().setCourses(courses().toArray(new Course[0]));
+            view.refreshCourses();
+        });
+        return view;
+    }
+
+    private List<Course> courses() {
+        try {
+            return courseDao.findAll();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not load courses", e);
+        }
+    }
+
+    private List<String> courseIds() {
+        return courses().stream().map(Course::getId).toList();
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(frame, message, "QuercusPro", JOptionPane.ERROR_MESSAGE);
+    }
+}

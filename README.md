@@ -76,10 +76,26 @@ The use cases above describe our intended MVP. Some features are still being int
 <img width="860" height="607" alt="image" src="https://github.com/user-attachments/assets/f47c696e-ddfc-4a49-9fd1-edca92efd808" />
 <img width="1092" height="706" alt="image" src="https://github.com/user-attachments/assets/f9db94a2-630a-444d-96b2-d65e5f641937" />
 
+## Running
+
+Run `app.Main` (in IntelliJ, or `mvn compile exec:java -Dexec.mainClass=app.Main`). Your data is stored in `~/.quercuspro/quercuspro.db`.
+
+Pass `--demo` to use a separate database, `~/.quercuspro/demo.db`, filled with sample courses and events. Your own data is left untouched.
+
+Run the tests with `mvn test`.
+
 ## Current Functionality
 
+All features share one window and one database, so a change in one tab shows up in the others.
+
 #### Calendar
+A monthly calendar of all events. Use `<` / `>` to change month.
 
 #### Creating and Editing Events
+"Add Event" creates an event; clicking an event edits or deletes it. Events can be personal or belong to a course, and course events can carry a weight, total and earned mark.
+
+#### Grade Breakdown
+Each course's running grade and a sortable table of its graded events.
 
 #### Grade Calculator
+Pick a course to load its graded events, edit or add hypothetical marks, and press Calculate for the predicted final grade.

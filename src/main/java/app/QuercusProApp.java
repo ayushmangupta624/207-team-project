@@ -1,5 +1,6 @@
 package app;
 
+import api.QuercusGet;
 import entities.Course;
 import entities.GradeInfo;
 import frameworks_and_drivers.data_access.Database;
@@ -7,6 +8,7 @@ import frameworks_and_drivers.data_access.SqliteCourseDataAccessObject;
 import frameworks_and_drivers.data_access.SqliteEventDataAccessObject;
 import frameworks_and_drivers.data_access.SqliteGradeCalculatorDataAccessObject;
 import frameworks_and_drivers.data_access.SqliteGradeDataAccess;
+import frameworks_and_drivers.data_access.SqliteImportQuercusDataAccess;
 import frameworks_and_drivers.data_access.SqliteModifyCalendarDataAccess;
 import frameworks_and_drivers.view.CalendarView;
 import frameworks_and_drivers.view.CoursesGBView;
@@ -18,11 +20,15 @@ import interface_adapters.grade_calc.GradeCalculatorPresenter;
 import interface_adapters.grade_calc.GradeCalculatorViewModel;
 import interface_adapters.grade_calc.GradeTableController;
 import interface_adapters.grade_calc.GradeTablePresenter;
+import interface_adapters.import_quercus.ImportQuercusController;
+import interface_adapters.import_quercus.ImportQuercusPresenter;
+import interface_adapters.import_quercus.ImportQuercusViewModel;
 import interface_adapters.modify_calendar.ModifyCalendarController;
 import interface_adapters.modify_calendar.ModifyCalendarPresenter;
 import interface_adapters.modify_calendar.ModifyCalendarViewModel;
 import use_cases.grade_calc.GradeCalculatorInteractor;
 import use_cases.grade_calc.GradeTableInteractor;
+import use_cases.import_quercus.ImportQuercusInteractor;
 import use_cases.modify_calendar.ModifyCalendarInteractor;
 
 import javax.swing.JButton;
@@ -30,7 +36,9 @@ import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPasswordField;
 import javax.swing.JTabbedPane;
+import javax.swing.SwingWorker;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.sql.SQLException;
@@ -123,6 +131,10 @@ public class QuercusProApp {
         });
         calendarToolbar.add(addButton);
 
+        JButton importButton = new JButton("Import from Quercus");
+        importButton.addActionListener(e -> importFromQuercus(importButton));
+        calendarToolbar.add(importButton);
+
         refreshers.add(() -> {
             calendarViewModel.setEvents(calendarData.getAllEvents());
             calendarView.refresh();
@@ -132,6 +144,50 @@ public class QuercusProApp {
         panel.add(calendarToolbar, BorderLayout.NORTH);
         panel.add(calendarView.getGrid(), BorderLayout.CENTER);
         return panel;
+    }
+
+    /* Imports courses and assignments in the background, then reports the result and refreshes. */
+    private void importFromQuercus(JButton button) {
+        String token = QuercusGet.tokenFromEnvironment();
+        if (token == null || token.isBlank()) {
+            token = askForToken();
+            if (token == null) {
+                return;
+            }
+        }
+        ImportQuercusViewModel viewModel = new ImportQuercusViewModel();
+        ImportQuercusController controller = new ImportQuercusController(new ImportQuercusInteractor(
+                new QuercusGet(token), new SqliteImportQuercusDataAccess(db), new ImportQuercusPresenter(viewModel)));
+
+        button.setEnabled(false);
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                controller.importFromQuercus();
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                button.setEnabled(true);
+                if (viewModel.isSuccessful()) {
+                    JOptionPane.showMessageDialog(frame, viewModel.getMessage());
+                    refreshAll();
+                } else {
+                    showError(viewModel.getMessage());
+                }
+            }
+        }.execute();
+    }
+
+    private String askForToken() {
+        JPasswordField field = new JPasswordField(30);
+        int choice = JOptionPane.showConfirmDialog(frame, new Object[]{
+                "Paste your Quercus API token (Quercus > Account > Settings > New access token).",
+                "Set QUERCUS_API_KEY in your environment or a .env file to skip this step.", field},
+                "Import from Quercus", JOptionPane.OK_CANCEL_OPTION);
+        String token = new String(field.getPassword()).trim();
+        return choice == JOptionPane.OK_OPTION && !token.isEmpty() ? token : null;
     }
 
     private JComponent buildGradeBreakdownTab() {

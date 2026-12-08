@@ -154,6 +154,10 @@ public class ModifyEventView extends JDialog {
     }
 
     // when save is clicked, reads information and sends to controller
+    public void setInitialDate(String date) {
+        dateField.setText(date);
+    }
+
     private void saveEvent() {
 
         String name = nameField.getText();

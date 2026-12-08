@@ -9,6 +9,11 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 
 import entities.Course;
+import frameworks_and_drivers.data_access.SqliteModifyCalendarDataAccess;
+import interface_adapters.modify_calendar.ModifyCalendarController;
+import interface_adapters.modify_calendar.ModifyCalendarPresenter;
+import interface_adapters.modify_calendar.ModifyCalendarViewModel;
+import use_cases.modify_calendar.ModifyCalendarInteractor;
 import frameworks_and_drivers.data_access.Database;
 import frameworks_and_drivers.data_access.MemoryGradeDataAccess;
 import frameworks_and_drivers.view.CoursesGBView;
@@ -108,8 +113,14 @@ public final class QuercusProApplication {
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             final CoursesGBView breakdown = CoursesGBViewFactory.create(
                     new MemoryGradeDataAccess(database));
-            frame.setContentPane(new CalendarWorkspaceView(
-                    viewModel, controller, gradeView, breakdown));
+            final ModifyCalendarViewModel modifyModel = new ModifyCalendarViewModel();
+            final ModifyCalendarController modifyController = new ModifyCalendarController(
+                    new ModifyCalendarInteractor(new SqliteModifyCalendarDataAccess(eventDao),
+                            new ModifyCalendarPresenter(modifyModel)));
+            final CalendarWorkspaceView workspace = new CalendarWorkspaceView(
+                    viewModel, controller, gradeView, breakdown);
+            workspace.setModification(modifyController, modifyModel);
+            frame.setContentPane(workspace);
             frame.setMinimumSize(new Dimension(1200, 760));
             frame.pack();
             frame.setLocationRelativeTo(null);

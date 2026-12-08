@@ -30,6 +30,9 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 
 import entities.EventCategory;
+import javax.swing.SwingUtilities;
+import interface_adapters.modify_calendar.ModifyCalendarController;
+import interface_adapters.modify_calendar.ModifyCalendarViewModel;
 import interface_adapters.calendar.CalendarController;
 import interface_adapters.calendar.CalendarState;
 import interface_adapters.calendar.CalendarViewModel;
@@ -67,7 +70,28 @@ public final class CalendarWorkspaceView extends JPanel implements CalendarViewM
     };
     private final JTable eventTable = new JTable(tableModel);
     private final Set<String> visibleCourseIds = new LinkedHashSet<>();
+    private ModifyCalendarController modifyController;
+    private ModifyCalendarViewModel modifyModel;
     private String selectedDate;
+
+    public void setModification(ModifyCalendarController controller,
+                                ModifyCalendarViewModel model) {
+        this.modifyController = controller;
+        this.modifyModel = model;
+    }
+
+    private void deleteThroughModification(String id) {
+        if (modifyController == null) {
+            controller.delete(id);
+        } else {
+            modifyController.deleteEvent(id);
+            if (modifyModel.isSuccessful()) {
+                controller.load();
+            } else {
+                JOptionPane.showMessageDialog(this, modifyModel.getMessage());
+            }
+        }
+    }
     private String selectedSuggestionId;
     private boolean applyingSuggestion;
 
@@ -309,7 +333,7 @@ public final class CalendarWorkspaceView extends JPanel implements CalendarViewM
         final int choice = JOptionPane.showConfirmDialog(this,
                 "Delete “" + selected.name() + "”?", "Confirm delete", JOptionPane.YES_NO_OPTION);
         if (choice == JOptionPane.YES_OPTION) {
-            controller.delete(selected.id());
+            deleteThroughModification(selected.id());
         }
     }
 
@@ -329,11 +353,26 @@ public final class CalendarWorkspaceView extends JPanel implements CalendarViewM
         if (event != null && JOptionPane.showConfirmDialog(this,
                 "Delete “" + event.name() + "”?", "Confirm delete", JOptionPane.YES_NO_OPTION)
                 == JOptionPane.YES_OPTION) {
-            controller.delete(event.id());
+            deleteThroughModification(event.id());
         }
     }
 
     private void showEventDialog(EventDisplay existing) {
+        if (modifyController != null) {
+            final ModifyEventView dialog = new ModifyEventView(
+                    SwingUtilities.getWindowAncestor(this), modifyController,
+                    modifyModel, viewModel.getState().getCourses().stream()
+                            .map(CourseDisplay::id).toList());
+            dialog.setInitialDate(selectedDate);
+            if (existing != null) {
+                dialog.loadEvent(existing.id(), existing.name(), existing.date(),
+                        existing.courseId(), existing.completed(), existing.graded(),
+                        existing.weight(), existing.total(), existing.earned());
+            }
+            dialog.setVisible(true);
+            controller.load();
+            return;
+        }
         final JTextField name = new JTextField(existing == null ? "" : existing.name(), 24);
         final JTextField date = new JTextField(existing == null ? selectedDate : existing.date(), 12);
         final JComboBox<CourseChoice> course = new JComboBox<>();

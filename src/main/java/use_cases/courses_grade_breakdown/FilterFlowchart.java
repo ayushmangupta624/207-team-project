@@ -13,7 +13,7 @@ public class FilterFlowchart {
         if (!e.isCompleted()) {
             return filterOptions.isShowIncomplete();    // event has a weight, but user hasn't completed
         }
-        if (!e.isPendingMark()) {
+        if (e.isPendingMark()) {
             return filterOptions.isShowPendingMark();   // has weight, user completed, mark not entered
         }
         return true;

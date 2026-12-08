@@ -98,4 +98,4 @@ A monthly calendar of all events. Use `<` / `>` to change month.
 Each course's running grade and a sortable table of its graded events.
 
 #### Grade Calculator
-Pick a course to load its graded events, edit or add hypothetical marks, and press Calculate for the predicted final grade.
+Pick a course to load its graded events, edit or add hypothetical marks, and press Calculate for the predicted final grade. Enter a target grade to also see the average you need on the remaining, unmarked work.

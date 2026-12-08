@@ -7,15 +7,16 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.UUID;
 
-// business logic of the calendar modification use case
+/**
+ * Handles the business logic for creating, editing and deleting calendar events.
+ */
 public class ModifyCalendarInteractor implements ModifyCalendarInputBoundary {
 
     private final ModifyCalendarDataAccessInterface dataAccess;
     private final ModifyCalendarOutputBoundary presenter;
 
     // dependency injection: receive the DAO and presenter, instead of creating them inside the interactor
-    public ModifyCalendarInteractor( ModifyCalendarDataAccessInterface dataAccess,
-                                     ModifyCalendarOutputBoundary presenter) {
+    public ModifyCalendarInteractor(ModifyCalendarDataAccessInterface dataAccess, ModifyCalendarOutputBoundary presenter) {
 
         this.dataAccess = dataAccess;
         this.presenter = presenter;

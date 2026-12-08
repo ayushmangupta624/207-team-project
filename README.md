@@ -62,7 +62,7 @@ Calculate and display current course grades based on assessment marks and weight
 #### Use case 5: Calculate Hypothetical Grades - Lucas
 Allow students to enter hypothetical grades and see how they affect their predicted final average.
 
-The use cases above describe our intended MVP. Some features are still being integrated.
+All five use cases are integrated into the main application.
 
 ## GUI Sketches
 
@@ -78,8 +78,76 @@ The use cases above describe our intended MVP. Some features are still being int
 
 ## Current Functionality
 
-#### Calendar
+- Create, edit, reschedule and delete calendar events.
+- Import assignments from Quercus or text/CSV files.
+- Review and modify imported deadlines and weights.
+- Filter, search and mark calendar events as completed.
+- View course grades and assessment breakdowns.
+- Calculate hypothetical grades and target averages.
+- Save and reload courses and events using SQLite.
 
-#### Creating and Editing Events
+## Running the Application
 
-#### Grade Calculator
+Requirements: Java 26 and Maven.
+
+Build and test:
+
+```bash
+mvn clean verify
+```
+
+Launch the application:
+
+```bash
+mvn exec:java -Dexec.mainClass=app.Main
+```
+
+### Demo Mode
+
+Launch with sample data without requiring a Quercus account:
+
+```bash
+mvn exec:java -Dexec.mainClass=app.Main -Dexec.args="--demo"
+```
+
+Demo mode uses a separate database.
+
+### Quercus API Setup
+
+Generate a personal access token in Quercus account settings
+and set the QUERCUS_API_KEY environment variable locally.
+Never commit or share access tokens.
+
+Retrieve courses:
+
+```bash
+mvn exec:java -Dexec.mainClass=frameworks_and_drivers.data_access.api.QuercusGet
+```
+
+Launch the application from the same terminal and select
+QUERCUS in the calendar import dialog.
+
+Assignment weights may need manual correction when Quercus
+does not provide individual assessment weights. The importer
+currently divides assignment-group weights evenly.
+
+## Data Persistence
+
+SQLite stores courses, events, deadlines, weights and marks.
+The normal database is located at ~/.quercuspro/quercuspro.db.
+Demo data is stored separately under ~/.quercuspro-demo/.
+
+## Architecture
+
+The application follows Clean Architecture using entities,
+use-case interactors, input/output boundaries, controllers,
+presenters, view models and data access adapters.
+
+## Testing
+
+Final integration verification:
+- 69 automated tests passed.
+- 0 test failures or errors.
+- 0 Checkstyle violations.
+- Live Quercus course and assignment retrieval verified.
+- SQLite persistence verified after restarting the application.

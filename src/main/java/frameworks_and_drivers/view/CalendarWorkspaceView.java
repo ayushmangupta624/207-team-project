@@ -70,6 +70,7 @@ public final class CalendarWorkspaceView extends JPanel implements CalendarViewM
     };
     private final JTable eventTable = new JTable(tableModel);
     private final Set<String> visibleCourseIds = new LinkedHashSet<>();
+    private final Set<String> knownCourseIds = new LinkedHashSet<>();
     private ModifyCalendarController modifyController;
     private ModifyCalendarViewModel modifyModel;
     private String selectedDate;
@@ -143,7 +144,6 @@ public final class CalendarWorkspaceView extends JPanel implements CalendarViewM
         } else {
             final JTabbedPane tabs = new JTabbedPane();
             tabs.addTab("Calendar", content);
-            tabs.addTab("Grade Calculator", gradeView);
             if (breakdown != null) {
                 tabs.addTab("Grade Breakdown", breakdown);
                 tabs.addChangeListener(event -> {
@@ -152,6 +152,7 @@ public final class CalendarWorkspaceView extends JPanel implements CalendarViewM
                     }
                 });
             }
+            tabs.addTab("Grade Calculator", gradeView);
             add(tabs, BorderLayout.CENTER);
         }
         add(status, BorderLayout.SOUTH);
@@ -246,12 +247,14 @@ public final class CalendarWorkspaceView extends JPanel implements CalendarViewM
         final Set<String> knownIds = new LinkedHashSet<>();
         knownIds.add(PERSONAL_ID);
         courses.forEach(course -> knownIds.add(course.id()));
-        if (visibleCourseIds.isEmpty()) {
-            visibleCourseIds.addAll(knownIds);
-        } else {
-            visibleCourseIds.retainAll(knownIds);
-            visibleCourseIds.addAll(knownIds);
+        visibleCourseIds.retainAll(knownIds);
+        for (String id : knownIds) {
+            if (!knownCourseIds.contains(id)) {
+                visibleCourseIds.add(id);
+            }
         }
+        knownCourseIds.clear();
+        knownCourseIds.addAll(knownIds);
         courseFilters.removeAll();
         courseFilters.add(new JLabel("Courses:"));
         addCourseCheckbox(PERSONAL_ID, "Personal");

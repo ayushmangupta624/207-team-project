@@ -60,6 +60,10 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
 
         gradeTable = new JTable(new GradeCalculatorTableModel(this.gradeTableNames, 0));
         gradeTable.getModel().addTableModelListener(this);
+        gradeTable.setShowGrid(true);
+        gradeTable.setGridColor(java.awt.Color.LIGHT_GRAY);
+        gradeTable.setRowHeight(26);
+        gradeTable.setFillsViewportHeight(true);
         gradeTable.putClientProperty("terminateEditOnFocusLost", true);
         JScrollPane tablePanel = new JScrollPane(gradeTable);
 
@@ -74,7 +78,11 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
             @Override
             public void actionPerformed(ActionEvent e) {
                 DefaultTableModel model = (DefaultTableModel) gradeTable.getModel();
-                model.addRow(new Object[]{});
+                model.addRow(new Object[]{"", null, null, null});
+                int row = model.getRowCount() - 1;
+                gradeTable.changeSelection(row, 0, false, false);
+                gradeTable.scrollRectToVisible(gradeTable.getCellRect(row, 0, true));
+                gradeTable.editCellAt(row, 0);
             }
         });
 

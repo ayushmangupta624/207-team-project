@@ -42,3 +42,10 @@ build/
 
 ### .env
 .env
+# Local databases and credentials
+*.db
+*.sqlite
+*.sqlite3
+*.token
+.env
+config.local.*

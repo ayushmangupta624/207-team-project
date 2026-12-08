@@ -95,7 +95,7 @@ A monthly calendar of all events. Use `<` / `>` to change month.
 "Add Event" creates an event; clicking an event edits or deletes it. Right-click an event to mark it complete; completed events show a ✓. Events can be personal or belong to a course, and course events can carry a weight, total and earned mark.
 
 #### Import from Quercus
-"Import from Quercus" fetches your current courses and every assignment with a due date. Each assignment's weight comes from its assignment group, split by points. Importing again updates dates and weights but keeps your completion status and marks.
+"Import from Quercus" fetches your current courses and every assignment with a due date. If the course weights its assignment groups on Quercus, each assignment gets its group's weight, split by points. Otherwise Quercus doesn't know the weights, so assignments come in ungraded and you can add weights from the syllabus by clicking them. Importing again updates names and dates but keeps your completion status, marks and the weights you entered.
 
 It uses the API token in `QUERCUS_API_KEY` (an environment variable or a line in `.env`); if neither is set, the app asks for one. Create a token in Quercus under Account > Settings > New access token.
 

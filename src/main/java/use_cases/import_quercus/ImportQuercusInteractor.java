@@ -11,7 +11,8 @@ import java.util.List;
 /**
  * Imports courses and assignments from Quercus into local storage.
  * Importing again updates names, dates and weights, but keeps what the student entered:
- * whether an assignment is completed and the mark they earned.
+ * whether an assignment is completed, the mark they earned, and the weight and total they
+ * entered themselves when Quercus doesn't know them.
  */
 public class ImportQuercusInteractor implements ImportQuercusInputBoundary {
 
@@ -66,7 +67,8 @@ public class ImportQuercusInteractor implements ImportQuercusInputBoundary {
         if (existing == null) {
             return imported;
         }
-        GradeInfo grade = imported.getGrade().orElse(null);
+        // Quercus has no weight for it, so keep whatever the student entered
+        GradeInfo grade = imported.getGrade().orElse(existing.getGrade().orElse(null));
         Double earned = existing.getGrade().map(GradeInfo::getEarned).orElse(null);
         if (grade != null && earned != null) {
             grade = new GradeInfo(grade.getWeight(), grade.getTotal(), earned);

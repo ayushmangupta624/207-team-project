@@ -2,6 +2,7 @@ package api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import entities.Event;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,7 @@ class QuercusGetTest {
                 + "{\"id\": 21, \"name\": \"Survey\", \"due_at\": \"2026-11-01T16:00:00Z\", \"points_possible\": null}"
                 + "]}]";
 
-        List<Event> events = QuercusGet.parseAssignments("7", json);
+        List<Event> events = QuercusGet.parseAssignments("7", json, true);
 
         assertEquals(3, events.size());
         Event a1 = events.get(0);
@@ -32,5 +33,17 @@ class QuercusGetTest {
         assertEquals(30.0 * 10 / 35, a1.getGrade().orElseThrow().getWeight(), 1e-9);
         assertEquals(30.0 * 20 / 35, events.get(1).getGrade().orElseThrow().getWeight(), 1e-9);
         assertFalse(events.get(2).isGraded());
+
+        // the same groups in a course that doesn't weight them: weights unknown, so ungraded
+        assertTrue(QuercusGet.parseAssignments("7", json, false).stream().noneMatch(Event::isGraded));
+    }
+
+    @Test
+    void findsCoursesThatWeightAssignmentGroups() {
+        String json = "[{\"id\": 1, \"apply_assignment_group_weights\": true},"
+                + "{\"id\": 2, \"apply_assignment_group_weights\": false},"
+                + "{\"id\": 3}]";
+
+        assertEquals(java.util.Set.of("1"), QuercusGet.parseWeightedCourseIds(json));
     }
 }

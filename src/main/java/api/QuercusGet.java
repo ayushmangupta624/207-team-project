@@ -8,7 +8,9 @@ import java.net.http.HttpResponse;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -34,6 +36,8 @@ public class QuercusGet implements QuercusGateway {
 
     private final HttpClient client;
     private final String token;
+    // courses whose final grade uses assignment group weights; filled in by fetchCourses
+    private final Set<String> weightedCourseIds = new HashSet<>();
 
     public QuercusGet(String token) {
         this.client = HttpClient.newHttpClient();
@@ -57,6 +61,7 @@ public class QuercusGet implements QuercusGateway {
         while (url != null) {
             HttpResponse<String> response = get(url);
             courses.addAll(parseCourses(response.body()));
+            weightedCourseIds.addAll(parseWeightedCourseIds(response.body()));
             url = nextPage(response);
         }
         return courses;
@@ -85,6 +90,22 @@ public class QuercusGet implements QuercusGateway {
     }
 
     /*
+    Ids of the courses (in a /api/v1/courses response) that weight their assignment groups.
+    Other courses report a group_weight of 0, which means "unknown", not "worth nothing".
+     */
+    public static Set<String> parseWeightedCourseIds(String json) {
+        Set<String> ids = new HashSet<>();
+        JSONArray arr = new JSONArray(json);
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject obj = arr.getJSONObject(i);
+            if (obj.optBoolean("apply_assignment_group_weights", false)) {
+                ids.add(String.valueOf(obj.get("id")));
+            }
+        }
+        return ids;
+    }
+
+    /*
     Fetch the assignments of one course, grouped by assignment group so we know their weights.
      */
     @Override
@@ -93,7 +114,7 @@ public class QuercusGet implements QuercusGateway {
         String url = String.format(GROUPS_URL, courseId);
         while (url != null) {
             HttpResponse<String> response = get(url);
-            events.addAll(parseAssignments(courseId, response.body()));
+            events.addAll(parseAssignments(courseId, response.body(), weightedCourseIds.contains(courseId)));
             url = nextPage(response);
         }
         return events;
@@ -101,10 +122,12 @@ public class QuercusGet implements QuercusGateway {
 
     /*
     Turn the JSON returned by /courses/:id/assignment_groups?include[]=assignments into events.
-    Assignments without a due date are skipped. A group's weight is split between its
-    assignments in proportion to their points; assignments worth no points are ungraded.
+    Assignments without a due date are skipped. In a course that weights its groups, a group's
+    weight is split between its assignments in proportion to their points. Assignments whose
+    weight Quercus doesn't know (unweighted course, zero-weight group, or no points) are imported
+    ungraded so the student can enter the weight from the syllabus.
      */
-    public static List<Event> parseAssignments(String courseId, String json) {
+    public static List<Event> parseAssignments(String courseId, String json, boolean weightedCourse) {
         List<Event> events = new ArrayList<>();
         JSONArray groups = new JSONArray(json);
         for (int i = 0; i < groups.length(); i++) {
@@ -113,7 +136,7 @@ public class QuercusGet implements QuercusGateway {
             if (assignments == null) {
                 continue;
             }
-            double groupWeight = group.optDouble("group_weight", 0);
+            double groupWeight = weightedCourse ? group.optDouble("group_weight", 0) : 0;
             double groupPoints = 0;
             for (int j = 0; j < assignments.length(); j++) {
                 groupPoints += points(assignments.getJSONObject(j));
@@ -126,7 +149,8 @@ public class QuercusGet implements QuercusGateway {
                 String date = OffsetDateTime.parse(a.getString("due_at"))
                         .atZoneSameInstant(ZoneId.systemDefault()).toLocalDate().toString();
                 double points = points(a);
-                GradeInfo grade = points > 0 ? new GradeInfo(groupWeight * points / groupPoints, points, null) : null;
+                GradeInfo grade = groupWeight > 0 && points > 0
+                        ? new GradeInfo(groupWeight * points / groupPoints, points, null) : null;
                 events.add(new Event("quercus-" + a.get("id"), a.getString("name"), date, false, courseId, grade));
             }
         }

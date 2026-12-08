@@ -94,6 +94,19 @@ class ImportQuercusInteractorTest {
     }
 
     @Test
+    void reimportKeepsWeightEnteredByStudent() {
+        // student entered the weight from the syllabus; Quercus doesn't know it
+        stored.put("quercus-1", new Event("quercus-1", "A1", "2026-12-01", false, "1",
+                new GradeInfo(10.0, 20.0, null)));
+
+        runImport(gatewayReturning(new Event("quercus-1", "A1", "2026-12-02", false, "1", null)));
+
+        Event updated = stored.get("quercus-1");
+        assertEquals("2026-12-02", updated.getDate());
+        assertEquals(10.0, updated.getGrade().orElseThrow().getWeight());
+    }
+
+    @Test
     void reportsNetworkFailureWithoutSaving() {
         runImport(new QuercusGateway() {
             @Override

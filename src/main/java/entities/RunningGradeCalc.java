@@ -1,6 +1,5 @@
 package entities;
 
-
 import java.util.ArrayList;
 
 public class RunningGradeCalc {
@@ -46,23 +45,6 @@ public class RunningGradeCalc {
         }
         // safe because isGraded implies there is
         return (e.getGrade().get().isMarked());
-    }
-
-
-    // TODO: maybe not needed
-    /**
-     * Return the weight already graded so far
-     * @param events list of all events belonging to a course
-     * @return weight of all events that have already been marked
-     */
-    public double maxTotalWeight(ArrayList<Event> events) {
-        double total = 0;
-        for (Event e: events) {
-            if (countsTowardsCalc(e)) {
-                total += e.getGrade().get().getWeight();
-            }
-        }
-        return total;
     }
 
 }

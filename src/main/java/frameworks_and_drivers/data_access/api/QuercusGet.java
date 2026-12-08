@@ -36,7 +36,7 @@ public class QuercusGet {
     }
 
     public static void main(String[] args) throws Exception {
-        Dotenv dotenv = Dotenv.load();
+        Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
         String token = dotenv.get("QUERCUS_API_KEY");
         if (token == null) {
             throw new IllegalStateException("Set the QUERCUS_API_KEY environment variable");

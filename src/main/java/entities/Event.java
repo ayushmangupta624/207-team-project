@@ -4,12 +4,14 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 public class Event {
-    private final String id;
-    private final String name;
-    private final LocalDate date;
+    public static final String PERSONAL_COURSE_ID = "ID-Personal";
+
+    private String id;
+    private String name;
+    private LocalDate date;  // TODO: Figure out date format
     private boolean completed;
     private final String courseID;  // null = personal
-    private final GradeInfo grade;  // null = no grade associated
+    private GradeInfo grade;  // null = no grade associated
 
     public Event(String id, String name, LocalDate date, boolean completed,
                  String courseID, GradeInfo grade) {
@@ -34,7 +36,7 @@ public class Event {
     // Personal is a "Course" ?
     public String getCourseID() {
         if (this.courseID == null || this.courseID.isBlank()) {
-            return "ID-Personal";
+            return PERSONAL_COURSE_ID;
         }
         return this.courseID;
     }
@@ -47,9 +49,16 @@ public class Event {
     public Optional<GradeInfo> getGrade() { return Optional.ofNullable(grade); }
 
     // Setters
-    public void setGradeWeight(double newWeight) { this.grade.setWeight(newWeight); }
-    public void setGradeTotal(double newTotal) { this.grade.setTotal(newTotal); }
+    public void setGradeWeight(double newWeight) {
+        requireGraded();
+        this.grade.setWeight(newWeight);
+    }
+    public void setGradeTotal(double newTotal) {
+        requireGraded();
+        this.grade.setTotal(newTotal);
+    }
     public void setGradeEarned(Double newEarned) {
+        requireGraded();
         this.grade.setEarned(newEarned);
         // Adding a valid mark (should be valid if got to this point) marks event as completed
         if (newEarned != null) {
@@ -59,6 +68,13 @@ public class Event {
 
 
     // Methods
+    
+    private void requireGraded() {
+        if (this.grade == null) {
+            throw new IllegalStateException("Event is not graded");
+        }
+    }
+  
     /**
      * Control completion of this Event object, true = Completed
      * Marked events cannot be uncompleted

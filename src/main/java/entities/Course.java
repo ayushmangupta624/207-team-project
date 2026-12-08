@@ -1,6 +1,7 @@
 package entities;
 
 public class Course {
+    public static final String DEFAULT_COLOUR = "#0000FF";
     private static final String HEX_COLOUR_PATTERN = "^#[0-9A-Fa-f]{6}$";
 
     private final String id;
@@ -16,6 +17,7 @@ public class Course {
         this.name = name;
         this.colourHex = colourHex;
     }
+
 
     public String getId() {
         return this.id;

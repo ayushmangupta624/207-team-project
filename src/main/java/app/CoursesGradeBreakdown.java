@@ -1,6 +1,7 @@
 package app;
 
 import frameworks_and_drivers.data_access.MemoryGradeDataAccess;
+import frameworks_and_drivers.data_access.NoSQLMemoryDataAccess;
 import frameworks_and_drivers.view.CoursesGBView;
 import use_cases.courses_grade_breakdown.GradeDataAccessInterface;
 
@@ -14,9 +15,15 @@ public class CoursesGradeBreakdown {
     }
 
     private static class GradeBreakdownDemo implements Runnable {
+
         @Override
         public void run() {
-            GradeDataAccessInterface dataAccess = MemoryGradeDataAccess.sampleData();
+            // No SQL database, just creates temp objects
+            GradeDataAccessInterface dataAccess = NoSQLMemoryDataAccess.sampleData();
+
+            /* *** If want to use SQL as database, comment prev line and uncomment following line *** */
+            //GradeDataAccessInterface dataAccess = MemoryGradeDataAccess.sampleData();
+
             CoursesGBView view = CoursesGBViewFactory.create(dataAccess);
 
             JFrame frame = new JFrame("Courses Grade Breakdown");

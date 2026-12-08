@@ -137,6 +137,10 @@ public class SqliteEventDataAccessObject {
                 grade);
     }
 
+    public Database getDb() {
+        return db;
+    }
+
     private static Double nullableDouble(ResultSet rs, String column) throws SQLException {
         double value = rs.getDouble(column);
         return rs.wasNull() ? null : value;

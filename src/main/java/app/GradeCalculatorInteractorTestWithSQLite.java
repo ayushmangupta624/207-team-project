@@ -1,10 +1,7 @@
 package app;
 
 import entities.Course;
-import frameworks_and_drivers.data_access.Database;
-import frameworks_and_drivers.data_access.InMemoryGradeCalculatorDataAccess;
-import frameworks_and_drivers.data_access.SqliteCourseDataAccessObject;
-import frameworks_and_drivers.data_access.SqliteEventDataAccessObject;
+import frameworks_and_drivers.data_access.*;
 import frameworks_and_drivers.view.GradeCalculatorView;
 import interface_adapters.grade_calc.*;
 import use_cases.grade_calc.GradeCalculatorInteractor;
@@ -12,6 +9,7 @@ import use_cases.grade_calc.GradeTableInteractor;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.SQLException;
 
@@ -21,8 +19,14 @@ public class GradeCalculatorInteractorTestWithSQLite {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame();
             GradeCalculatorViewModel testView = new GradeCalculatorViewModel();
-            Database db = new Database("jdbc:sqlite:" + "test.db");
-            SqliteEventDataAccessObject EventDAO = new SqliteEventDataAccessObject(db);
+            Database db = null;
+            try {
+                db = Database.atDefaultLocation();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            SqliteGradeCalculatorDataAccessObject EventDAO = new SqliteGradeCalculatorDataAccessObject(db);
+
             SqliteCourseDataAccessObject CourseDAO = new SqliteCourseDataAccessObject(db);
             GradeCalculatorState testState = new GradeCalculatorState();
             Course[] testCourses;
@@ -36,7 +40,7 @@ public class GradeCalculatorInteractorTestWithSQLite {
             GradeTablePresenter presenter = new GradeTablePresenter(testView);
             GradeCalculatorPresenter calculatorPresenter = new GradeCalculatorPresenter(testView);
             InMemoryGradeCalculatorDataAccess dataAccess = new InMemoryGradeCalculatorDataAccess();
-            GradeTableInteractor tableInteractor = new GradeTableInteractor(presenter, dataAccess);
+            GradeTableInteractor tableInteractor = new GradeTableInteractor(presenter, EventDAO);
             GradeCalculatorInteractor calculatorInteractor = new GradeCalculatorInteractor(calculatorPresenter);
             GradeCalculatorController calculatorController = new GradeCalculatorController(calculatorInteractor);
             GradeTableController controller = new GradeTableController(tableInteractor);

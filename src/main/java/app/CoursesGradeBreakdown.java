@@ -1,11 +1,11 @@
 package app;
 
-import frameworks_and_drivers.data_access.MemoryGradeDataAccess;
 import frameworks_and_drivers.data_access.NoSQLMemoryDataAccess;
 import frameworks_and_drivers.view.CoursesGBView;
 import use_cases.courses_grade_breakdown.GradeDataAccessInterface;
 
-import javax.swing.*;
+import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 import java.awt.Dimension;
 
 public class CoursesGradeBreakdown {

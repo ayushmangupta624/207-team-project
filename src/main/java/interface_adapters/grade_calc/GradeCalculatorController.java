@@ -11,7 +11,12 @@ public class GradeCalculatorController {
     }
 
     public void execute(Object[][] data) {
-        GradeCalculatorInputData inputData = new GradeCalculatorInputData(data);
+        execute(data, null);
+    }
+
+    /** Executes a calculation with an optional desired final percentage. */
+    public void execute(Object[][] data, Double target) {
+        GradeCalculatorInputData inputData = new GradeCalculatorInputData(data, target);
         this.gradeCalculatorInputBoundary.calculate(inputData);
     }
 }

@@ -6,7 +6,9 @@ import interface_adapters.modify_calendar.ModifyCalendarPresenter;
 import interface_adapters.modify_calendar.ModifyCalendarViewModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Optional;
 
 class ModifyCalendarInteractorTest {

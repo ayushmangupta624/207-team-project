@@ -6,9 +6,7 @@ import entities.GradeInfo;
 import use_cases.courses_grade_breakdown.GradeDataAccessInterface;
 
 import java.io.IOException;
-import java.sql.Array;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import api.QuercusGet;
+import frameworks_and_drivers.data_access.api.QuercusGet;
 import entities.Course;
 
 class SqliteCourseDataAccessObjectTest {

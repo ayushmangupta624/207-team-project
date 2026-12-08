@@ -5,8 +5,10 @@ import interface_adapters.courses_grade_breakdown.CoursesGBController;
 import interface_adapters.courses_grade_breakdown.CoursesGBViewModel;
 import interface_adapters.courses_grade_breakdown.CoursesGBViewModelListener;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.JPanel;
+import javax.swing.BoxLayout;
+import javax.swing.JScrollPane;
+import java.awt.BorderLayout;
 import java.util.ArrayList;
 
 public class CoursesGBView extends JPanel implements CoursesGBViewModelListener {

@@ -1,19 +1,29 @@
 package frameworks_and_drivers.view;
 
-import entities.*;
+import entities.Course;
 import interface_adapters.grade_calc.GradeCalculatorController;
 import interface_adapters.grade_calc.GradeCalculatorViewModel;
 import interface_adapters.grade_calc.GradeCalculatorViewModelListener;
 import interface_adapters.grade_calc.GradeTableController;
-import use_cases.grade_calc.GradeCalculatorInputData;
+import use_cases.grade_calc.GradeCalculatorOutputData;
 
-import javax.swing.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.Locale;
+import java.util.Vector;
+
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableModel;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.util.Vector;
 
 public class GradeCalculatorView extends JPanel implements TableModelListener, GradeCalculatorViewModelListener {
 
@@ -23,6 +33,7 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
     private JButton addRow;
     private JButton removeRow;
     private JComboBox<Course> courseDropdown;
+    private final JTextField targetGrade = new JTextField(6);
     private final String[] gradeTableNames = new String[]{"name", "total points", "points earned", "weight"};
 
     private GradeCalculatorViewModel gradeCalculatorViewModel;
@@ -44,6 +55,8 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
             }
         });
         coursesPanel.add(courseDropdown);
+        coursesPanel.add(new JLabel("Target grade (%):"));
+        coursesPanel.add(targetGrade);
 
         gradeTable = new JTable(new GradeCalculatorTableModel(this.gradeTableNames, 0));
         gradeTable.getModel().addTableModelListener(this);
@@ -80,8 +93,8 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
             }
         });
 
-        resultTable = new JTable(new DefaultTableModel(new Object[][]{{0,0}},
-                new String[]{"predicted", "average"}));
+        resultTable = new JTable(new DefaultTableModel(new Object[][]{{0, 0, 0, "—"}},
+                new String[]{"predicted", "current average", "marked weight (%)", "needed on remaining (%)"}));
         resultTable.getModel().addTableModelListener(this);
         JScrollPane resultTablePanel = new JScrollPane(resultTable);
 
@@ -96,7 +109,15 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
                 for (int row = 0; row < dataVector.size(); row++) {
                     data[row] = dataVector.get(row).toArray();
                 }
-                gradeCalculatorController.execute(data);
+                final String targetText = targetGrade.getText().trim();
+                try {
+                    final Double target = targetText.isEmpty() ? null : Double.valueOf(targetText);
+                    gradeCalculatorController.execute(data, target);
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(GradeCalculatorView.this,
+                            "Enter a numeric target percentage or leave it blank.",
+                            "Invalid target", JOptionPane.ERROR_MESSAGE);
+                }
             }
         });
         calculateButton.add(calculate);
@@ -126,8 +147,18 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
     @Override
     public void gradesChanged(double predicted, double average) {
         DefaultTableModel model = (DefaultTableModel) resultTable.getModel();
-        model.setValueAt(String.format("%.02f", predicted), 0, 0);
-        model.setValueAt(String.format("%.02f", average), 0, 1);
+        model.setValueAt(String.format(Locale.ROOT, "%.2f", predicted), 0, 0);
+        model.setValueAt(String.format(Locale.ROOT, "%.2f", average), 0, 1);
+    }
+
+    @Override
+    public void gradesChanged(GradeCalculatorOutputData response) {
+        DefaultTableModel model = (DefaultTableModel) resultTable.getModel();
+        model.setValueAt(String.format(Locale.ROOT, "%.2f", response.getPredicted()), 0, 0);
+        model.setValueAt(String.format(Locale.ROOT, "%.2f", response.getAverage()), 0, 1);
+        model.setValueAt(String.format(Locale.ROOT, "%.2f", response.getWeightCompleted()), 0, 2);
+        final Double required = response.getRequiredAverage();
+        model.setValueAt(required == null ? "—" : String.format(Locale.ROOT, "%.2f", required), 0, 3);
     }
 
     @Override
@@ -137,6 +168,10 @@ public class GradeCalculatorView extends JPanel implements TableModelListener, G
 
     public void setGradeTableController(GradeTableController gradeTableController) {
         this.gradeTableController = gradeTableController;
+        Course selected = (Course) courseDropdown.getSelectedItem();
+        if (selected != null) {
+            this.gradeTableController.display(selected);
+        }
     }
 
     public void setGradeCalculatorController(GradeCalculatorController gradeCalculatorController) {

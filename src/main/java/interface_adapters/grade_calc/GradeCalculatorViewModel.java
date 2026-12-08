@@ -32,7 +32,7 @@ public class GradeCalculatorViewModel {
 
     public void notifyGradesChanged(GradeCalculatorOutputData response) {
         for (GradeCalculatorViewModelListener listener : listeners) {
-            listener.gradesChanged(response.getPredicted(), response.getAverage());
+            listener.gradesChanged(response);
         }
     }
 

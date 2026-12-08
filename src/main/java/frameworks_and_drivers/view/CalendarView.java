@@ -1,47 +1,91 @@
 package frameworks_and_drivers.view;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.GridLayout;
 import java.time.YearMonth;
 import java.time.format.TextStyle;
-import java.util.Calendar;
 import java.util.Locale;
-import entities.Event;
 import java.util.function.Consumer;
 
+import javax.swing.JButton;
+import javax.swing.JPanel;
+
 import interface_adapters.calendar.CalendarViewModel;
+import interface_adapters.calendar.CalendarViewModelListener;
+import interface_adapters.calendar.EventDisplay;
 
-import static frameworks_and_drivers.view.CalendarCellFactory.*;
+import static frameworks_and_drivers.view.CalendarCellFactory.makeButton;
+import static frameworks_and_drivers.view.CalendarCellFactory.makeDate;
+import static frameworks_and_drivers.view.CalendarCellFactory.makeEmpty;
+import static frameworks_and_drivers.view.CalendarCellFactory.makeTitle;
 
-public class CalendarView {
+public class CalendarView implements CalendarViewModelListener {
     private final JPanel grid;
     private final CalendarViewModel viewModel;
     private YearMonth month = YearMonth.now();
-    private Consumer<String> eventClickListener; // handles what happens when an event is clicked
+    private Consumer<String> eventClickListener;
 
-    // create a calendar with a new ViewModel
+    public void setEventClickListener(Consumer<String> listener) {
+        this.eventClickListener = listener;
+        refresh();
+    }
+
+    private Consumer<String> addAction;
+    private Consumer<String> removeAction;
+    private Runnable importAction = () -> { };
+    private Runnable searchAction = () -> { };
+
     public CalendarView() {
         this(new CalendarViewModel());
     }
 
-    // create a calendar with existing ViewModel
     public CalendarView(CalendarViewModel viewModel) {
-        grid = new JPanel();
-        this.viewModel = viewModel; // use provided view model
+        this.grid = new JPanel();
+        this.viewModel = viewModel;
+        this.addAction = date -> {
+            this.viewModel.addEvent(date);
+            refresh();
+        };
+        this.removeAction = date -> {
+            this.viewModel.removeEvent(date);
+            refresh();
+        };
+        this.viewModel.addListener(this);
+
         grid.setLayout(new GridLayout(0, 7, 2, 2));
         refresh();
     }
 
-    // set the function that handles event clicks
-    public void setEventClickListener(Consumer<String> listener) {
-        this.eventClickListener = listener;
+    /** Connects cell gestures to use cases owned by the workspace. */
+    public void setDateActions(Consumer<String> addAction, Consumer<String> removeAction) {
+        this.addAction = addAction;
+        this.removeAction = removeAction;
+    }
+
+    /** Connects the syllabus import navigation button to its use case. */
+    public void setImportAction(Runnable importAction) {
+        this.importAction = importAction;
+        refresh();
+    }
+
+    /** Connects the calendar navigation button to the workspace search field. */
+    public void setSearchAction(Runnable searchAction) {
+        this.searchAction = searchAction;
+    }
+
+    /** Refreshes the month grid after the shared calendar state changes. */
+    public void refreshEvents() {
+        refresh();
+    }
+
+    @Override
+    public void calendarChanged() {
+        refresh();
     }
 
     public JPanel getGrid() {
         return grid;
     }
 
-    // redraw calendar with updates
     public void refresh() {
         grid.removeAll();
         populateNavigationBar();
@@ -57,11 +101,14 @@ public class CalendarView {
     }
 
     private void populateNavigationBar() {
-        grid.add(makeButton("View", () -> {}));
-        grid.add(makeButton("Search", () -> {}));
+        grid.add(makeButton("Today", () -> {
+            month = YearMonth.now();
+            refresh();
+        }));
+        grid.add(makeButton("Search", searchAction));
         grid.add(makeEmpty());
         grid.add(makeEmpty());
-        grid.add(makeButton("Import", () -> {}));
+        grid.add(makeButton("Import", importAction));
         grid.add(makeButton("<", () -> shiftMonth(-1)));
         grid.add(makeButton(">", () -> shiftMonth(1)));
     }
@@ -90,37 +137,36 @@ public class CalendarView {
         }
         for (int i = 1; i <= month.lengthOfMonth(); i++) {
             String date = month.atDay(i).toString();
-            JPanel cell = new JPanel(new BorderLayout());
-
-            cell.add(makeDate(i,
-                    viewModel.eventCount(date),
-                    () -> viewModel.addEvent(date),
-                    () -> viewModel.removeEvent(date)),
-                    BorderLayout.NORTH);
-
-            // arranges events vertically under their date
-            JPanel eventPanel = new JPanel();
-            eventPanel.setLayout(new BoxLayout(eventPanel, BoxLayout.Y_AXIS));
-
-            // find event belonging the each date
-            for (Event event : viewModel.getEvents()) {
-                // if date matches
-                if (event.getDate().equals(date)) {
-                    // each event is a button that can be clicked
-                    JButton eventButton = new JButton(event.getName());
-                    // if event clicked, send its ID to listener
-                    eventButton.addActionListener(e -> {
-                        if (eventClickListener != null) {
-                            eventClickListener.accept(event.getId());
-                        }
-                    });
-                    eventPanel.add(eventButton);
-                }
+            final int count = viewModel.eventCount(date);
+            final java.util.List<String> names = viewModel.getState().getEvents().stream()
+                    .filter(event -> event.date().equals(date)).limit(3).map(EventDisplay::name).toList();
+            final JButton day = makeDate(i, count,
+                    () -> addAction.accept(date), () -> removeAction.accept(date));
+            final String labels = names.stream().map(CalendarView::escapeHtml)
+                    .collect(java.util.stream.Collectors.joining("<br>"));
+            day.setText("<html><b>" + i + "</b> (" + count + ")<br>" + labels + "</html>");
+            if (!names.isEmpty()) {
+                day.setToolTipText(String.join(", ", names));
             }
-            // display events under date
-            cell.add(eventPanel, BorderLayout.CENTER);
-            // display cell on calendar
-            grid.add(cell);
+            if (eventClickListener != null) {
+                JPanel cell = new JPanel();
+                cell.setLayout(new javax.swing.BoxLayout(
+                    cell, javax.swing.BoxLayout.Y_AXIS));
+                cell.add(day);
+                for (EventDisplay event : viewModel.getState().getEvents()) {
+                    if (event.date().equals(date)) {
+                        cell.add(makeButton(event.name(),
+                            () -> eventClickListener.accept(event.id())));
+                    }
+                }
+                grid.add(cell);
+            } else {
+                grid.add(day);
+            }
         }
+    }
+
+    private static String escapeHtml(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 }

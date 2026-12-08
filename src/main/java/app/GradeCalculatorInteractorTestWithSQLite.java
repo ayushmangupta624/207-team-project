@@ -1,16 +1,24 @@
 package app;
 
 import entities.Course;
-import frameworks_and_drivers.data_access.*;
+import frameworks_and_drivers.data_access.Database;
+import frameworks_and_drivers.data_access.SqliteGradeCalculatorDataAccessObject;
+import frameworks_and_drivers.data_access.SqliteCourseDataAccessObject;
+import frameworks_and_drivers.data_access.InMemoryGradeCalculatorDataAccess;
 import frameworks_and_drivers.view.GradeCalculatorView;
-import interface_adapters.grade_calc.*;
+import interface_adapters.grade_calc.GradeCalculatorViewModel;
+import interface_adapters.grade_calc.GradeCalculatorState;
+import interface_adapters.grade_calc.GradeTablePresenter;
+import interface_adapters.grade_calc.GradeCalculatorPresenter;
+import interface_adapters.grade_calc.GradeCalculatorController;
+import interface_adapters.grade_calc.GradeTableController;
 import use_cases.grade_calc.GradeCalculatorInteractor;
 import use_cases.grade_calc.GradeTableInteractor;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
+import java.awt.Dimension;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.sql.SQLException;
 
 public class GradeCalculatorInteractorTestWithSQLite {

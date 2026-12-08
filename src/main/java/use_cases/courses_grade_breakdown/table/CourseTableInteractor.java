@@ -2,9 +2,16 @@ package use_cases.courses_grade_breakdown.table;
 
 import entities.Event;
 import entities.GradeInfo;
-import use_cases.courses_grade_breakdown.*;
+import use_cases.courses_grade_breakdown.GradeDataAccessInterface;
+import use_cases.courses_grade_breakdown.FilterOptions;
+import use_cases.courses_grade_breakdown.FilterFlowchart;
 import use_cases.courses_grade_breakdown.table.CourseTableOutputData.Row;
-import use_cases.courses_grade_breakdown.table.comparators.*;
+import use_cases.courses_grade_breakdown.table.comparators.PercentComparator;
+import use_cases.courses_grade_breakdown.table.comparators.WeightComparator;
+import use_cases.courses_grade_breakdown.table.comparators.MarkComparator;
+import use_cases.courses_grade_breakdown.table.comparators.TotalComparator;
+import use_cases.courses_grade_breakdown.table.comparators.NameComparator;
+import use_cases.courses_grade_breakdown.table.comparators.DueDateComparator;
 
 import java.util.ArrayList;
 import java.util.Comparator;

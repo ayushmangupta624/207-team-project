@@ -2,12 +2,27 @@ package use_cases.grade_calc;
 
 import entities.Assessment;
 
-// Data access interface for the grade calculator use case
+/**
+ * What the grade table use case needs from storage: the graded work of one course.
+ * The SQLite implementation derives assessments from the course's graded calendar events,
+ * so the calculator always reflects what is on the calendar.
+ */
 public interface GradeCalculatorDataAccessInterface {
 
-    // Returns whether a course exists in the database.
+    /**
+     * Whether a course with the given id exists.
+     *
+     * @param courseId the course id
+     * @return true if it exists
+     */
     boolean courseExists(String courseId);
 
-    // Returns an array of the assessments for a given course
+    /**
+     * Returns the graded assessments of a course.
+     *
+     * @param courseId the course id
+     * @return the assessments, possibly empty
+     * @throws use_cases.common.DataAccessException if storage fails
+     */
     Assessment[] get(String courseId);
 }

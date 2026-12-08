@@ -63,6 +63,18 @@ class SqliteEventDataAccessObjectTest {
     }
 
     @Test
+    void roundTripsImportedUnmarkedAssessmentAndWeight() throws Exception {
+        Event imported = new Event("imported", "Essay", "2026-10-14", false, "207",
+                new GradeInfo(15.0, 100.0, null));
+        events.save(imported);
+
+        Event loaded = events.findById("imported").orElseThrow();
+        assertEquals("Essay", loaded.getName());
+        assertEquals(15.0, loaded.getGrade().orElseThrow().getWeight());
+        assertFalse(loaded.getGrade().orElseThrow().isMarked());
+    }
+
+    @Test
     void roundTripsPersonalEvent() throws Exception {
         events.save(new Event("p1", "Dentist", "2026-10-03", false, null, null));
 

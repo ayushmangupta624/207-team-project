@@ -18,8 +18,9 @@ import view.CalendarView;
 import javax.swing.JFrame;
 import javax.swing.JButton;
 import java.awt.BorderLayout;
+import entities.GradeInfo;
 
-//connecting instances of all the classes for a preview
+// connect instances of all the classes for a preview of app
 public class ModifyEventPreview {
 
     public static void main(String[] args) {
@@ -58,18 +59,51 @@ public class ModifyEventPreview {
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setLayout(new BorderLayout()); // north, south, etc.
 
+            // edit exiting event
+            // go from calendar info to full event info
+            calendarView.setEventClickListener(eventId -> {
+                // find the event in storage (returns Optional<Event>)
+                dao.findById(eventId).ifPresent(event -> {
+
+                    // get the event's grade information or null
+                    GradeInfo grade = event.getGrade().orElse(null);
+
+                    // get grading values if available
+                    Double weight = grade == null ? null : grade.getWeight();
+                    Double total = grade == null ? null : grade.getTotal();
+
+                    // get earned grade if applicable
+                    Double earned = grade == null || !grade.isMarked()
+                            ? null : grade.getEarned();
+
+                    // create popup for editing
+                    ModifyEventView eventView = new ModifyEventView(frame, controller, viewModel,
+                            List.of("CSC207", "CSC236", "CSC258", "MAT235", "STA237"));
+
+                    // Fill the popup with the existing event information.
+                    eventView.loadEvent(event.getId(), event.getName(), event.getDate(), event.getCourseID(),
+                            event.isCompleted(), event.isGraded(), weight, total, earned);
+
+                    // display popup
+                    eventView.setVisible(true);
+
+                    // when popup closes, retrieve latest stored events and update calendar
+                    calendarViewModel.setEvents(getCalendarEntries(dao));
+                });
+            });
+
+            // new events
             JButton addButton = new JButton("Add Event");
 
             addButton.addActionListener(e -> {
 
-                // create new event popup
+                // create empty event popup
                 ModifyEventView eventView = new ModifyEventView(frame, controller, viewModel,
                         List.of("CSC207", "CSC236", "CSC258", "MAT235", "STA237"));
 
-                // display popup
                 eventView.setVisible(true);
 
-                // when popup closes, retrieve latest stored events and update calendar
+                // refresh calendar after popup closes
                 calendarViewModel.setEvents(getCalendarEntries(dao));
             });
 

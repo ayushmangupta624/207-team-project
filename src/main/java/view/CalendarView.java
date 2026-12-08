@@ -7,6 +7,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.LocalDate;
 import interface_adapter.calendar.CalendarEntry;
 import interface_adapter.calendar.CalendarViewModel;
+import java.util.function.Consumer;
 
 public class CalendarView extends JPanel {
 
@@ -14,6 +15,7 @@ public class CalendarView extends JPanel {
     private JLabel monthLabel; // text label for year and month
     private JPanel calendarGrid; // container that will hold individual days
     private final CalendarViewModel viewModel; // event information that calendar displays
+    private Consumer<String> eventClickListener; // function that takes string and returns nothing
 
     public CalendarView(CalendarViewModel viewModel) {
 
@@ -26,6 +28,11 @@ public class CalendarView extends JPanel {
         viewModel.addPropertyChangeListener((e -> {
             SwingUtilities.invokeLater(this::renderCalendar); // redraw calendar
         }));
+    }
+
+    // handles what happens when an event is clicked
+    public void setEventClickListener(Consumer<String> listener) {
+        this.eventClickListener = listener;
     }
 
     // navigation bar at the top of calendar
@@ -113,10 +120,21 @@ public class CalendarView extends JPanel {
                 // loop through events supplied by the view model
                 for (CalendarEntry event : viewModel.getEvents()) {
 
-                    // check whether any events belong to this date
+                    // check whether the event belongs to this date
                     if (event.getDate().equals(cellDate)) {
-                        JLabel eventLabel = new JLabel(event.getName()); // label for event name
-                        eventPanel.add(eventLabel); // add event label to day panel
+                        // create a button displaying the event's name
+                        JButton eventButton = new JButton(event.getName());
+
+                        // when bu
+                        eventButton.addActionListener(e -> {
+                            // if a function has been assigned, call the function and pass in the event's ID
+                            if (eventClickListener != null) {
+                                eventClickListener.accept(event.getId());
+                            }
+                        });
+
+                        // add button to calendar cell
+                        eventPanel.add(eventButton);
                     }
                 }
 

@@ -133,6 +133,9 @@ public class ModifyEventView extends JDialog {
         // deleteButton is initially not needed (should not be visible)
         deleteButton.setVisible(false);
 
+        // disable or enable grading fields based on choice
+        updateGradeFields();
+
         // dispose of information on close
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         pack(); // automatically fit components
@@ -214,6 +217,10 @@ public class ModifyEventView extends JDialog {
         else {
             courseBox.setSelectedItem(courseId);
         }
+
+        // set existing checkbox values
+        completedBox.setSelected(completed);
+        gradedBox.setSelected(graded);
 
         // fill in weight (if-else for null)
         weightField.setText(weight == null ? "" : weight.toString());

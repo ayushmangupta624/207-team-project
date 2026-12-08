@@ -6,6 +6,8 @@ import use_cases.modify_calendar.ModifyCalendarDataAccessInterface;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.List;
+import java.util.ArrayList;
 
 public class InMemoryModifyCalendarDataAccess implements ModifyCalendarDataAccessInterface {
 
@@ -31,5 +33,10 @@ public class InMemoryModifyCalendarDataAccess implements ModifyCalendarDataAcces
     @Override // delete
     public void delete(String eventId) {
         events.remove(eventId);
+    }
+
+    // return a list of all events, used to display all event onto calendar
+    public List<Event> getAllEvents() {
+        return new ArrayList<>(events.values());
     }
 }

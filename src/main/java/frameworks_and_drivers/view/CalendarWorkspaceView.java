@@ -84,6 +84,11 @@ public final class CalendarWorkspaceView extends JPanel implements CalendarViewM
     /** Creates the workspace with the existing grade calculator view. */
     public CalendarWorkspaceView(CalendarViewModel viewModel, CalendarController controller,
                                   JPanel gradeView) {
+        this(viewModel, controller, gradeView, null);
+    }
+
+    public CalendarWorkspaceView(CalendarViewModel viewModel, CalendarController controller,
+                                  JPanel gradeView, CoursesGBView breakdown) {
         this.viewModel = viewModel;
         this.controller = controller;
         this.calendarView = new CalendarView(viewModel);
@@ -114,7 +119,15 @@ public final class CalendarWorkspaceView extends JPanel implements CalendarViewM
         } else {
             final JTabbedPane tabs = new JTabbedPane();
             tabs.addTab("Calendar", content);
-            tabs.addTab("Grades", gradeView);
+            tabs.addTab("Grade Calculator", gradeView);
+            if (breakdown != null) {
+                tabs.addTab("Grade Breakdown", breakdown);
+                tabs.addChangeListener(event -> {
+                    if (tabs.getSelectedComponent() == breakdown) {
+                        breakdown.loadCourses();
+                    }
+                });
+            }
             add(tabs, BorderLayout.CENTER);
         }
         add(status, BorderLayout.SOUTH);

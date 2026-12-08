@@ -10,6 +10,8 @@ import javax.swing.JOptionPane;
 
 import entities.Course;
 import frameworks_and_drivers.data_access.Database;
+import frameworks_and_drivers.data_access.MemoryGradeDataAccess;
+import frameworks_and_drivers.view.CoursesGBView;
 import frameworks_and_drivers.data_access.SqliteCalendarDataAccessAdapter;
 import frameworks_and_drivers.data_access.SqliteCourseDataAccessObject;
 import frameworks_and_drivers.data_access.SqliteEventDataAccessObject;
@@ -104,7 +106,10 @@ public final class QuercusProApplication {
 
             final JFrame frame = new JFrame("QuercusPro");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setContentPane(new CalendarWorkspaceView(viewModel, controller, gradeView));
+            final CoursesGBView breakdown = CoursesGBViewFactory.create(
+                    new MemoryGradeDataAccess(database));
+            frame.setContentPane(new CalendarWorkspaceView(
+                    viewModel, controller, gradeView, breakdown));
             frame.setMinimumSize(new Dimension(1200, 760));
             frame.pack();
             frame.setLocationRelativeTo(null);
